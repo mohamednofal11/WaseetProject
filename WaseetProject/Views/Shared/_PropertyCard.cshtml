@@ -1,0 +1,53 @@
+@model PropertyCardViewModel
+@using System.Globalization
+@* كارت العقار، بيتستخدم في الرئيسية والتصفح والمفضلة *@
+@{
+    var rental = Model.ListingType == ListingType.Rent;
+    var period = rental
+        ? Model.RentPeriod switch { RentPeriod.Daily => "يوم", RentPeriod.Monthly => "شهر", RentPeriod.Yearly => "سنة", _ => null }
+        : null;
+    var price = Model.Price.ToString("N0", CultureInfo.InvariantCulture) + " جنيه" + (period is null ? "" : " / " + period);
+    var size = Model.SizeM2.ToString("#,0.##", CultureInfo.InvariantCulture) + " م²";
+    // غرف/حمامات بس لو موجودة (مش بنخترعها للأراضي والمحلات).
+    var specs = string.Join(" · ", new[]
+    {
+        Model.Bedrooms is { } beds ? $"{beds} غرف" : null,
+        Model.Bathrooms is { } baths ? $"{baths} حمام" : null,
+    }.Where(s => s is not null));
+    var details = Url.Content("~" + SiteRoutes.Property(Model.Id));
+    var advertiser = Url.Content("~" + SiteRoutes.Advertiser(Model.AdvertiserId));
+    var hasImage = !string.IsNullOrWhiteSpace(Model.MainImageUrl);
+    // الرجوع لنفس الصفحة (ونفس الكارت) بعد الحفظ/الإزالة
+    var back = Context.Request.Path + Context.Request.QueryString + "#property-" + Model.Id;
+}
+<article class="w-property-card" id="property-@Model.Id" data-property-id="@Model.Id">
+    <div class="w-property-image">
+        @if (hasImage)
+        {
+            <img data-card-image src="@Model.MainImageUrl" loading="lazy" width="600" height="400" alt="@Model.Title" />
+        }
+        <span class="w-property-image-fallback" hidden="@(hasImage ? "hidden" : null)">الصورة غير متاحة</span>
+        <span class="w-badge @(rental ? "w-rent" : null)">@(rental ? "للإيجار" : "للبيع")</span>
+        <form class="w-inline-form" method="post" asp-controller="Favorites" asp-action="Toggle">
+            <input type="hidden" name="propertyId" value="@Model.Id" />
+            <input type="hidden" name="returnUrl" value="@back" />
+            <button class="w-favorite @(Model.IsFavorite ? "w-saved" : null)" type="submit"
+                    aria-pressed="@(Model.IsFavorite ? "true" : "false")"
+                    aria-label="@(Model.IsFavorite ? "إزالة من المفضلة" : "حفظ في المفضلة"): @Model.Title"><w-icon name="public-heart" size="20" /></button>
+        </form>
+    </div>
+    <div class="w-property-content">
+        <div class="w-owner-row">
+            <a href="@advertiser">@Model.AdvertiserName</a>
+            @if (Model.AdvertiserIsVerified)
+            {
+                <span class="w-verified-dot" aria-label="معلن موثّق"><w-icon name="public-check" size="11" /></span>
+            }
+            <span class="w-property-category">@Model.CategoryName</span>
+        </div>
+        <h3><a href="@details">@Model.Title</a></h3>
+        <p class="w-place"><w-icon name="public-location" size="16" /><span>@Model.AreaName، مدينة السادات</span></p>
+        <div class="w-property-meta"><span><w-icon name="public-area" size="17" /><span>@size</span></span><span>@specs</span></div>
+        <div class="w-property-bottom"><strong>@price</strong><a href="@details">عرض التفاصيل <w-icon name="public-arrow" size="16" /></a></div>
+    </div>
+</article>

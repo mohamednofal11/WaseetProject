@@ -1,0 +1,89 @@
+@model AdvertiserProfileViewModel
+@using WaseetProject.BLL.ViewModels.UserViewModel
+@{
+    ViewData["Title"] = "ملف المعلن: " + Model.FullName;
+    ViewData["NavKey"] = "listings";
+    ViewData["MainClass"] = "d-profile-page";
+    var contact = new ContactInfo(Model.Phone, Model.Whatsapp, "أرغب في الاستفسار عن العقارات المتاحة.");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/details.css" asp-append-version="true" />
+}
+
+<div class="w-container">
+    <nav class="w-breadcrumbs" aria-label="مسار التنقل">
+        <a href="@Url.Content("~/")">الرئيسية</a><w-icon name="public-arrow" /><span>ملف المعلن</span>
+    </nav>
+
+    <section class="d-profile-hero">
+        <div class="d-profile-main">
+            <span class="d-profile-avatar" style="overflow:hidden">
+                @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                {
+                    <img src="@Model.LogoUrl" alt="@Model.FullName" style="inline-size:100%;block-size:100%;object-fit:cover" />
+                }
+                else
+                {
+                    @(Model.FullName.Length > 0 ? Model.FullName[..1] : "؟")
+                }
+            </span>
+            <div>
+                <span class="d-profile-type">@SiteRoutes.RoleLabel(Model.RoleName)</span>
+                <h1>@Model.FullName</h1>
+                @if (Model.IsVerified)
+                {
+                    <span class="d-verified">موثّق</span>
+                }
+                <p><w-icon name="public-location" />مدينة السادات، المنوفية، مصر</p>
+               @if (string.IsNullOrWhiteSpace(Model.Phone) && string.IsNullOrWhiteSpace(Model.Whatsapp))
+{
+    <div class="alert alert-light border text-muted small py-2 px-3 rounded-3" role="alert">
+        لم تُضف بيانات هاتف أو واتساب لهذا المعلن.
+    </div>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2">
+        @if (!string.IsNullOrWhiteSpace(Model.Phone))
+        {
+            <a href="tel:@Model.Phone" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2">
+                <i class="bi bi-telephone"></i>
+                <span dir="ltr">@Model.Phone</span>
+            </a>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Whatsapp))
+        {
+            <a href="https://wa.me/@Model.Whatsapp.TrimStart('+')" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm d-inline-flex align-items-center gap-2">
+                <i class="bi bi-whatsapp"></i>
+                <span dir="ltr">@Model.Whatsapp</span>
+            </a>
+        }
+    </div>
+}
+          
+            </div>
+        </div>
+        <div class="d-profile-actions"><partial name="_ContactButtons" model="contact" /></div>
+        <div class="d-profile-about">
+            <h3>عن المعلن</h3>
+           
+           <p>@(string.IsNullOrWhiteSpace(Model.Bio) ? "لم يضف المعلن نبذة عن نفسه." : Model.Bio)</p>
+        </div>
+    </section>
+
+    <div class="d-profile-list-head">
+        <div><h2>عقارات المعلن</h2><p class="w-muted">الإعلانات المتاحة والمنشورة حاليًا.</p></div>
+        <span class="w-badge w-badge--approved">@Model.PropertiesCount عقار</span>
+    </div>
+    <div class="w-property-grid">
+        @foreach (var property in Model.Properties)
+        {
+            <partial name="_PropertyCard" model="property" />
+        }
+        @if (Model.Properties.Count == 0)
+        {
+            <p>لا توجد عقارات منشورة لهذا المعلن حاليًا.</p>
+        }
+    </div>
+</div>

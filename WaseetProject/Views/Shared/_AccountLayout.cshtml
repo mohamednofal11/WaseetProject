@@ -1,0 +1,42 @@
+@* Layout لوحة الحساب (مالك / سمسار / مكتب / موظف / باحث): سايدبار + هيدر + المحتوى *@
+@{
+    var title = ViewData["Title"] as string;
+    var menu = SiteRoutes.AccountMenu(User.GetRole());
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@(string.IsNullOrWhiteSpace(title) ? "حسابي" : title) | وسيط</title>
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reset.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/typography.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/property-cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/razor.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-shell="account">
+    <a class="w-skip" href="#main-content">انتقل إلى المحتوى</a>
+    <div class="w-account">
+        <div class="w-sidebar-slot" data-sidebar-home>
+            <partial name="_AccountSidebar" model="menu" />
+        </div>
+        <div class="w-account-body">
+            <partial name="_AccountHeader" />
+            <main id="main-content" tabindex="-1" class="w-account-content">
+                <partial name="_Flash" />
+                @RenderBody()
+            </main>
+        </div>
+        <partial name="_AccountMobileNavigation" />
+    </div>
+    <script src="~/js/core/layout.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,29 @@
+@* مسار التنقل: ViewData["Breadcrumbs"] (IEnumerable<BreadcrumbItem>) لو اتحدد، وإلا عنوان الصفحة (ViewData["Title"]) بعد "لوحة الإدارة" *@
+@{
+    var crumbs = (ViewData["Breadcrumbs"] as IEnumerable<BreadcrumbItem>)?.ToList();
+    var title = ViewData["Title"] as string;
+    if (crumbs is null && (ViewData["NavKey"] as string) != "home" && !string.IsNullOrWhiteSpace(title))
+        crumbs = new List<BreadcrumbItem> { new(title) };
+}
+<nav class="w-breadcrumbs" aria-label="مسار التنقل">
+    @if (crumbs is { Count: > 0 })
+    {
+        <a href="@Url.Content("~" + SiteRoutes.AdminHome)">لوحة الإدارة</a>
+        foreach (var crumb in crumbs)
+        {
+            <w-icon name="admin-arrow" />
+            if (crumb.Href is null)
+            {
+                <span aria-current="page">@crumb.Label</span>
+            }
+            else
+            {
+                <a href="@Url.Content("~" + crumb.Href)">@crumb.Label</a>
+            }
+        }
+    }
+    else
+    {
+        <span aria-current="page">لوحة الإدارة</span>
+    }
+</nav>

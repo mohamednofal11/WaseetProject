@@ -1,0 +1,53 @@
+@* Layout الصفحات العامة: هيدر + فوتر
+   الصفحة بتحط محتواها بس، الـ <main> موجود هنا *@
+@{
+    var title = ViewData["Title"] as string;
+    var description = ViewData["Description"] as string;
+    var mainClass = ViewData["MainClass"] as string;
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(string.IsNullOrWhiteSpace(title) ? "وسيط" : title + " | وسيط")</title>
+    @if (!string.IsNullOrWhiteSpace(description))
+    {
+        <meta name="description" content="@description" />
+    }
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reset.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/typography.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/property-cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/razor.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<a class="w-notif-btn"
+   data-nav-key="notifications"
+   aria-label="الإشعارات"
+   title="الإشعارات"
+   asp-page="/Admin/Notifications">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+    </svg>
+</a>
+<body data-shell="public">
+    <a class="w-skip" href="#main-content">انتقل إلى المحتوى</a>
+    <partial name="_PublicHeader" />
+    <main id="main-content" tabindex="-1" class="@mainClass">
+        @if (TempData["Success"] is not null || TempData["Error"] is not null)
+        {
+            <div class="w-container"><partial name="_Flash" /></div>
+        }
+        @RenderBody()
+    </main>
+    <partial name="_PublicFooter" />
+    <script src="~/js/core/layout.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

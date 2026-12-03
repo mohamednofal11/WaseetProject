@@ -1,0 +1,176 @@
+@model PropertyListViewModel
+@{
+    ViewData["Title"] = "العقارات في مدينة السادات";
+    ViewData["Description"] = "تصفح العقارات للبيع والإيجار في مدينة السادات حسب المنطقة والسعر والمساحة.";
+    ViewData["MainClass"] = "w-listings";
+    var f = Model.Filter;
+
+    // تمييز "للبيع" / "للإيجار" في القايمة العلوية لو الفلتر نوع معاملة واحد
+    ViewData["NavKey"] = f.ListingTypes.Count == 1
+        ? (f.ListingTypes[0] == ListingType.Sale ? "sale" : "rent")
+        : "listings";
+
+    var action = Url.Content("~" + SiteRoutes.Listings);
+    var activeGroups = new[]
+    {
+        f.ListingTypes.Count > 0, f.CategoryIds.Count > 0, f.PropertyTypeIds.Count > 0, f.AreaIds.Count > 0,
+        f.FinishingTypes.Count > 0, f.RentPeriods.Count > 0, f.Bedrooms.Count > 0, f.Bathrooms.Count > 0,
+        f.MinPrice.HasValue || f.MaxPrice.HasValue, f.MinSize.HasValue || f.MaxSize.HasValue,
+    }.Count(x => x);
+
+    // لينكات الصفحات بتحافظ على كل الفلاتر الحالية
+    var carried = Context.Request.Query
+        .Where(kv => !kv.Key.Equals("Page", StringComparison.OrdinalIgnoreCase))
+        .SelectMany(kv => kv.Value.Select(v => Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(v ?? "")))
+        .ToList();
+    string PageUrl(int page) => action + "?" + string.Join("&", carried.Append("Page=" + page));
+
+    var sortOptions = new[]
+    {
+        (PropertySortBy.Newest, "الأحدث"), (PropertySortBy.PriceLowToHigh, "الأقل سعرًا"),
+        (PropertySortBy.PriceHighToLow, "الأعلى سعرًا"), (PropertySortBy.SizeLargest, "الأكبر مساحة"),
+    };
+    var hasFilters = activeGroups > 0 || !string.IsNullOrWhiteSpace(f.Search);
+
+    PropertyFiltersViewModel FiltersFor(string suffix) => new()
+    {
+        Filter = f,
+        Lookups = Model.Lookups,
+        Action = SiteRoutes.Listings,
+        IdSuffix = suffix,
+        ResultCount = Model.TotalCount,
+    };
+    var desktopFilters = FiltersFor("");
+    var mobileFilters = FiltersFor("-m");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/properties.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/pages/properties.js" asp-append-version="true" defer></script>
+}
+
+<section class="w-listings-hero">
+    <div class="w-container">
+        <nav class="w-breadcrumbs" aria-label="مسار التنقل"><a href="@Url.Content("~/")">الرئيسية</a><w-icon name="public-arrow" /><span aria-current="page">تصفح العقارات</span></nav>
+        <h1>العقارات في مدينة السادات</h1>
+        <p>دور على العقار المناسب ليك حسب المنطقة والسعر والمساحة. مدينة السادات، المنوفية، مصر.</p>
+
+        @* بحث سريع: فورم GET بنفس أسماء حقول الفلاتر *@
+        <form class="w-listings-search" method="get" action="@action" aria-label="البحث عن عقار">
+            <div class="w-listings-search-top">
+                <label class="w-field w-listings-keyword"><span class="w-sr-only">كلمة البحث</span><span class="w-search"><w-icon name="public-search" /><input name="Search" type="search" maxlength="200" value="@f.Search" placeholder="ابحث في عنوان العقار أو وصفه" aria-label="كلمة البحث" /></span></label>
+            </div>
+            <div class="w-listings-search-fields">
+                <label class="w-field">
+                    نوع العقار
+                    <select name="PropertyTypeIds">
+                        <option value="">كل العقارات</option>
+                        @foreach (var type in Model.Lookups.PropertyTypes)
+                        {
+                            <option value="@type.Id" selected="@(f.PropertyTypeIds.Count == 1 && f.PropertyTypeIds[0] == type.Id)">@type.Name</option>
+                        }
+                    </select>
+                </label>
+                <label class="w-field">
+                    الحي أو المنطقة
+                    <select name="AreaIds">
+                        <option value="">كل المناطق</option>
+                        @foreach (var area in Model.Lookups.Areas)
+                        {
+                            <option value="@area.Id" selected="@(f.AreaIds.Count == 1 && f.AreaIds[0] == area.Id)">@area.Name</option>
+                        }
+                    </select>
+                </label>
+                <button class="w-button w-button--primary" type="submit"><w-icon name="public-search" />ابحث عن عقارك</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="w-listings-section">
+    <div class="w-container">
+        <div class="w-listings-mobile-bar">
+            <button class="w-button w-button--secondary" type="button" data-open-dialog="filter-dialog" aria-controls="filter-dialog" aria-expanded="false"><w-icon name="public-filter" />الفلاتر <span>@activeGroups</span></button>
+            <span>@Model.TotalCount نتيجة</span>
+        </div>
+
+        <div class="w-listings-layout">
+            <div id="filter-desktop">
+                <partial name="_PropertyFilters" model="desktopFilters" />
+            </div>
+
+            <section class="w-listings-results" aria-labelledby="results-title">
+                <div class="w-listings-results-head">
+                    <div>
+                        <h2 id="results-title" tabindex="-1">نتائج البحث</h2>
+                        <p id="results-count" role="status">@(Model.TotalCount == 0 ? "لا توجد نتائج" : $"{Model.TotalCount} عقار")</p>
+                    </div>
+                    <div class="w-listings-controls">
+                        <label>
+                            <span class="w-sr-only">ترتيب النتائج</span>
+                            <select id="sort-order" aria-label="ترتيب النتائج" data-sort-select>
+                                @foreach (var (value, label) in sortOptions)
+                                {
+                                    <option value="@value" selected="@(f.SortBy == value)">@label</option>
+                                }
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <p id="results-error" class="w-listings-error" role="alert">
+                        @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Where(m => !string.IsNullOrWhiteSpace(m)))
+                    </p>
+                }
+
+                @if (Model.Items.Count > 0)
+                {
+                    <div id="property-results" class="w-property-grid w-listings-grid">
+                        @foreach (var property in Model.Items)
+                        {
+                            <partial name="_PropertyCard" model="property" />
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div id="empty-results" class="w-empty">
+                        <span class="w-empty-symbol"><w-icon name="public-search" /></span>
+                        <h3>@(hasFilters ? "لا توجد نتائج مطابقة" : "لا توجد عقارات متاحة حاليًا")</h3>
+                        <p>@(hasFilters ? "جرّب توسيع نطاق السعر أو المساحة، أو امسح الفلاتر." : "يمكنك العودة لاحقًا للاطلاع على العقارات الجديدة.")</p>
+                        @if (hasFilters)
+                        {
+                            <a class="w-button w-button--primary" href="@action">مسح كل الفلاتر</a>
+                        }
+                    </div>
+                }
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="w-pagination w-listings-pagination" aria-label="صفحات نتائج البحث">
+                        @if (Model.HasPrevious)
+                        {
+                            <a href="@PageUrl(Model.Page - 1)" rel="prev">السابق</a>
+                        }
+                        @for (var n = 1; n <= Model.TotalPages; n++)
+                        {
+                            <a href="@PageUrl(n)" aria-label="الصفحة @n" aria-current="@(n == Model.Page ? "page" : null)">@n</a>
+                        }
+                        @if (Model.HasNext)
+                        {
+                            <a href="@PageUrl(Model.Page + 1)" rel="next">التالي</a>
+                        }
+                    </nav>
+                }
+            </section>
+        </div>
+    </div>
+</section>
+
+@* فلاتر الموبايل: نفس الفورم بـ ids مختلفة جوه dialog *@
+<dialog class="w-modal w-listings-filter-dialog" id="filter-dialog" aria-labelledby="filter-title-m">
+    <partial name="_PropertyFilters" model="mobileFilters" />
+</dialog>

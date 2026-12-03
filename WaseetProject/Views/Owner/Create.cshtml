@@ -1,0 +1,42 @@
+@model OwnerPropertyViewModel
+@{
+    ViewData["Title"] = "إضافة عقار جديد";
+    ViewData["NavKey"] = "add";
+    Layout = "_AccountLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>إضافة عقار جديد</h1>
+        <p>أدخل بيانات العقار ثم أرسله للمراجعة.</p>
+    </div>
+    <a class="w-button w-button--secondary" asp-action="Index">رجوع لعقاراتي</a>
+</div>
+
+<form class="o-panel w-form" method="post" enctype="multipart/form-data" asp-action="Create">
+    <div asp-validation-summary="ModelOnly" class="w-form-error" role="alert"></div>
+
+    <partial name="_PropertyFields" model="Model" />
+
+    <fieldset>
+        <legend>صور العقار</legend>
+        <div class="w-field">
+            <label for="newImages">اختر صور العقار</label>
+            <input id="newImages" type="file" name="newImages" multiple accept="image/jpeg,image/png,image/webp" />
+            <small class="w-form-help">JPG أو PNG أو WEBP · كل صورة حتى 5 ميجابايت · الحد الأقصى 6 صور. أول صورة تختارها هي الرئيسية.</small>
+            @Html.ValidationMessage("newImages", new { @class = "w-form-error" })
+        </div>
+    </fieldset>
+
+    <div class="w-form-actions">
+        <button type="submit" class="w-button w-button--primary">إرسال للمراجعة</button>
+        <a class="w-form-link" asp-action="Index">إلغاء</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,28 @@
+@model WaseetProject.BLL.ViewModels.EmployeeViewModel.EditEmployeePermissionsViewModel
+@{
+    ViewData["Title"] = "صلاحيات الموظف";
+    ViewData["NavKey"] = "employees";
+    Layout = "_AccountLayout";
+}
+
+<div class="w-form-page">
+    <h1>صلاحيات الموظف</h1>
+
+    <dl class="w-meta">
+        <dt>الموظف</dt>
+        <dd>@Model.FullName</dd>
+        <dt>البريد الإلكتروني</dt>
+        <dd dir="ltr" style="text-align:right">@Model.Email</dd>
+    </dl>
+
+    <form class="w-form" asp-controller="Employees" asp-action="Permissions" method="post">
+        <input type="hidden" asp-for="EmployeeId" />
+
+        <partial name="_PermissionFields" model="Model" />
+
+        <div class="w-form-actions">
+            <button type="submit" class="w-button w-button--primary">حفظ الصلاحيات</button>
+            <a class="w-form-link" asp-action="Index">إلغاء</a>
+        </div>
+    </form>
+</div>

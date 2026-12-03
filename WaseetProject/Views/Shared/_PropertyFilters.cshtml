@@ -1,0 +1,134 @@
+@model PropertyFiltersViewModel
+@using System.Globalization
+@* فلاتر التصفح: فورم GET عادي بأسماء حقول = خصائص PropertyFilterViewModel، فبيتعمل Bind مباشرة من الـ query string *@
+@{
+    var f = Model.Filter;
+    var lookups = Model.Lookups;
+    var action = string.IsNullOrWhiteSpace(Model.Action) ? Context.Request.Path.Value : Url.Content("~" + Model.Action);
+    string Num(decimal? value) => value?.ToString("0.##", CultureInfo.InvariantCulture) ?? "";
+    var listingLabels = new[] { (ListingType.Sale, "للبيع"), (ListingType.Rent, "للإيجار") };
+    var finishingLabels = new[]
+    {
+        (FinishingType.Unfinished, "بدون تشطيب"), (FinishingType.SemiFinished, "نصف تشطيب"),
+        (FinishingType.FullyFinished, "لوكس"), (FinishingType.Luxury, "سوبر لوكس"),
+    };
+    var rentLabels = new[] { (RentPeriod.Daily, "يومي"), (RentPeriod.Monthly, "شهري"), (RentPeriod.Yearly, "سنوي") };
+}
+<form id="property-filters@(Model.IdSuffix)" class="w-listings-filters" method="get" action="@action" aria-label="الفلاتر المتقدمة">
+    @if (!string.IsNullOrWhiteSpace(f.Search))
+    {
+        <input type="hidden" name="Search" value="@f.Search" />
+    }
+    @if (f.SortBy != PropertySortBy.Newest)
+    {
+        <input type="hidden" name="SortBy" value="@f.SortBy" />
+    }
+
+    <div class="w-listings-filter-head">
+        <h2 id="filter-title@(Model.IdSuffix)">فلترة النتائج</h2>
+        <button class="w-icon-button w-listings-close" type="button" data-close-dialog aria-label="إغلاق الفلاتر"><w-icon name="public-close" /></button>
+    </div>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>نوع المعاملة</legend>
+        <div class="w-listings-checks">
+            @foreach (var (value, label) in listingLabels)
+            {
+                <label><input type="checkbox" name="ListingTypes" value="@value" checked="@(f.ListingTypes.Contains(value))" />@label</label>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>نوع العقار</legend>
+        <div class="w-listings-checks">
+            @foreach (var category in lookups.Categories)
+            {
+                <label><input type="checkbox" name="CategoryIds" value="@category.Id" checked="@(f.CategoryIds.Contains(category.Id))" />@category.Name</label>
+            }
+        </div>
+    </fieldset>
+
+    <details class="w-listings-filter-block" open="@(f.PropertyTypeIds.Count > 0)">
+        <summary>نوع الوحدة</summary>
+        <div class="w-listings-checks">
+            @foreach (var type in lookups.PropertyTypes)
+            {
+                <label><input type="checkbox" name="PropertyTypeIds" value="@type.Id" checked="@(f.PropertyTypeIds.Contains(type.Id))" />@type.Name</label>
+            }
+        </div>
+    </details>
+
+    <details class="w-listings-filter-block" open="@(f.AreaIds.Count > 0)">
+        <summary>الحي أو المنطقة</summary>
+        <div class="w-listings-checks">
+            @foreach (var area in lookups.Areas)
+            {
+                <label><input type="checkbox" name="AreaIds" value="@area.Id" checked="@(f.AreaIds.Contains(area.Id))" />@area.Name</label>
+            }
+        </div>
+    </details>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>نطاق السعر</legend>
+        <div class="w-listings-range">
+            <label>من<input name="MinPrice" inputmode="decimal" type="text" value="@Num(f.MinPrice)" aria-label="السعر الأدنى (جنيه)" />@Html.ValidationMessage("MinPrice", new { @class = "w-listings-error" })</label>
+            <label>إلى<input name="MaxPrice" inputmode="decimal" type="text" value="@Num(f.MaxPrice)" aria-label="السعر الأقصى (جنيه)" />@Html.ValidationMessage("MaxPrice", new { @class = "w-listings-error" })</label>
+        </div>
+    </fieldset>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>المساحة بالمتر المربع</legend>
+        <div class="w-listings-range">
+            <label>من<input name="MinSize" inputmode="decimal" type="text" value="@Num(f.MinSize)" aria-label="المساحة الدنيا (م²)" />@Html.ValidationMessage("MinSize", new { @class = "w-listings-error" })</label>
+            <label>إلى<input name="MaxSize" inputmode="decimal" type="text" value="@Num(f.MaxSize)" aria-label="المساحة القصوى (م²)" />@Html.ValidationMessage("MaxSize", new { @class = "w-listings-error" })</label>
+        </div>
+    </fieldset>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>عدد غرف النوم</legend>
+        <div class="w-listings-numbers">
+            @for (var n = 1; n <= 5; n++)
+            {
+                <label><input type="checkbox" name="Bedrooms" value="@n" checked="@(f.Bedrooms.Contains(n))" /><span>@n</span></label>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>عدد الحمامات</legend>
+        <div class="w-listings-numbers">
+            @for (var n = 1; n <= 4; n++)
+            {
+                <label><input type="checkbox" name="Bathrooms" value="@n" checked="@(f.Bathrooms.Contains(n))" /><span>@n</span></label>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>مستوى التشطيب</legend>
+        <div class="w-listings-checks">
+            @foreach (var (value, label) in finishingLabels)
+            {
+                <label><input type="checkbox" name="FinishingTypes" value="@value" checked="@(f.FinishingTypes.Contains(value))" />@label</label>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="w-listings-filter-block">
+        <legend>فترة الإيجار</legend>
+        <div class="w-listings-checks">
+            @foreach (var (value, label) in rentLabels)
+            {
+                <label><input type="checkbox" name="RentPeriods" value="@value" checked="@(f.RentPeriods.Contains(value))" />@label</label>
+            }
+        </div>
+    </fieldset>
+
+    <p class="w-listings-filter-help">اختر أكثر من قيمة داخل المجموعة لعرض أيٍّ منها. عدد الغرف للسكني فقط، وفترة الإيجار للإيجار فقط.</p>
+    <div class="w-listings-filter-actions">
+        <p role="status" id="filter-live-count@(Model.IdSuffix)">@(Model.ResultCount is { } count ? $"{count} نتيجة" : null)</p>
+        <button class="w-button w-button--primary" type="submit">تطبيق الفلاتر</button>
+        <a class="w-listings-clear" href="@action">مسح كل الفلاتر</a>
+    </div>
+</form>

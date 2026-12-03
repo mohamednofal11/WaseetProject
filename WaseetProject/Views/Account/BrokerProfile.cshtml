@@ -1,0 +1,35 @@
+@model WaseetProject.BLL.ViewModels.UserViewModel.EditBrokerProfileViewModel
+@{
+    ViewData["Title"] = "الملف المهني";
+    ViewData["NavKey"] = "profile";
+    Layout = "_AccountLayout";
+}
+
+<div class="w-form-page">
+    <h1>الملف المهني</h1>
+
+    <form class="w-form" asp-controller="Account" asp-action="BrokerProfile" method="post">
+        <div asp-validation-summary="ModelOnly" class="w-form-error" role="alert"></div>
+
+        <div class="w-field">
+            <label for="Whatsapp">رقم الواتساب</label>
+            <input asp-for="Whatsapp" type="tel" placeholder="01xxxxxxxxx" />
+            <span asp-validation-for="Whatsapp" class="w-form-error"></span>
+        </div>
+
+        <div class="w-field">
+            <label for="Bio">نبذة عنك</label>
+            <textarea asp-for="Bio" rows="4" maxlength="1000"></textarea>
+            <span asp-validation-for="Bio" class="w-form-error"></span>
+        </div>
+
+        <div class="w-form-actions">
+            <button type="submit" class="w-button w-button--primary">حفظ</button>
+            <a class="w-form-link" asp-action="Profile">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

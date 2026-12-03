@@ -1,0 +1,10 @@
+@model WaseetProject.BLL.ViewModels.EmployeeViewModel.EmployeePermissionsInput
+@* صلاحيات الموظف: Manage بيشمل الباقي، والإضافة/التعديل معاهم عرض تلقائي (بيتطبّق في الـ Service) *@
+<fieldset class="w-field">
+    <legend>الصلاحيات</legend>
+    <label class="w-check"><input asp-for="CanView" />عرض: يشوف العقارات المسندة له</label>
+    <label class="w-check"><input asp-for="CanAdd" />إضافة: يضيف عقار جديد باسم المكتب (بيتسند له تلقائي)</label>
+    <label class="w-check"><input asp-for="CanEdit" />تعديل: يعدّل العقارات المسندة له</label>
+    <label class="w-check"><input asp-for="CanManage" />إدارة: كل عقارات المكتب (عرض وإضافة وتعديل وحذف)</label>
+    <small class="w-form-help">من غير أي صلاحية الموظف مش بيشوف أي عقار، وإسناداته بترجع للمكتب.</small>
+</fieldset>

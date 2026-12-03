@@ -1,0 +1,73 @@
+@model WaseetProject.BLL.ViewModels.CompanyViewModel.EditCompanyViewModel
+@{
+    ViewData["Title"] = "بيانات المكتب";
+    ViewData["NavKey"] = "company";
+    Layout = "_AccountLayout";
+    var company = ViewData["Company"] as WaseetProject.BLL.ViewModels.CompanyViewModel.CompanyDetailsViewModel;
+}
+
+<div class="w-form-page">
+    <h1>بيانات المكتب</h1>
+
+    @if (company is null)
+    {
+        <p class="w-form-help">لسه ما سجّلتش بيانات مكتبك. أدخلها هنا الأول، وبعدها تقدر تضيف موظفين.</p>
+    }
+    else
+    {
+        <dl class="w-meta">
+            <dt>حالة المكتب</dt>
+            <dd>
+                <span class="w-badge @(company.IsApproved ? "w-badge--approved" : "w-badge--pending")">
+                    @(company.IsApproved ? "معتمد من إدارة وسيط" : "قيد اعتماد الإدارة")
+                </span>
+            </dd>
+        </dl>
+    }
+
+    <form class="w-form" asp-controller="Company" asp-action="Edit" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="w-form-error" role="alert"></div>
+
+        <div class="w-field">
+            <label for="logo">لوجو المكتب</label>
+            @if (!string.IsNullOrEmpty(company?.LogoUrl))
+            {
+                <img class="w-avatar-large" src="@company!.LogoUrl" alt="لوجو المكتب الحالي" width="96" height="96" />
+            }
+            <input type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/webp" />
+            <small class="w-form-help">JPG أو PNG أو WEBP، بحد أقصى 2 ميجابايت.</small>
+            @Html.ValidationMessage("logo", new { @class = "w-form-error" })
+            @if (!string.IsNullOrEmpty(company?.LogoUrl))
+            {
+                <label class="w-check"><input type="checkbox" name="removeLogo" value="true" />مسح اللوجو الحالي</label>
+            }
+        </div>
+
+        <div class="w-field">
+            <label for="Name">اسم المكتب</label>
+            <input asp-for="Name" maxlength="150" autocomplete="organization" />
+            <span asp-validation-for="Name" class="w-form-error"></span>
+        </div>
+
+        <div class="w-field">
+            <label for="Phone">رقم هاتف المكتب</label>
+            <input asp-for="Phone" type="tel" maxlength="20" placeholder="01xxxxxxxxx" autocomplete="tel" />
+            <span asp-validation-for="Phone" class="w-form-error"></span>
+        </div>
+
+        <div class="w-field">
+            <label for="Address">عنوان المكتب</label>
+            <input asp-for="Address" maxlength="300" autocomplete="street-address" />
+            <span asp-validation-for="Address" class="w-form-error"></span>
+        </div>
+
+        <div class="w-form-actions">
+            <button type="submit" class="w-button w-button--primary">حفظ</button>
+            <a class="w-form-link" asp-controller="Dashboard" asp-action="Index">رجوع للوحة التحكم</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

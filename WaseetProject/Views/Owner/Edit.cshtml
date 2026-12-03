@@ -1,0 +1,66 @@
+@model OwnerPropertyViewModel
+@{
+    ViewData["Title"] = "تعديل العقار";
+    ViewData["NavKey"] = "properties";
+    Layout = "_AccountLayout";
+
+    var images = (List<PropertyImage>)ViewBag.ExistingImages;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>تعديل العقار</h1>
+        <p>عدّل البيانات والصور ثم احفظ.</p>
+    </div>
+    <a class="w-button w-button--secondary" asp-action="Index">رجوع لعقاراتي</a>
+</div>
+
+<p class="o-notice">أي تعديل بيرجّع الإعلان لقيد المراجعة لحد موافقة الإدارة.</p>
+
+<form class="o-panel w-form" method="post" enctype="multipart/form-data" asp-action="Edit" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly" class="w-form-error" role="alert"></div>
+
+    <partial name="_PropertyFields" model="Model" />
+
+    <fieldset>
+        <legend>صور العقار</legend>
+
+        @if (images.Count > 0)
+        {
+            <p class="w-form-help">الصور الحالية (الأولى هي الرئيسية): علّم الصورة لحذفها عند الحفظ.</p>
+            <div class="o-images">
+                @foreach (var image in images)
+                {
+                    <div>
+                        <img src="@image.Url" alt="صورة العقار" loading="lazy" />
+                        <label class="w-check"><input type="checkbox" name="removedImageIds" value="@image.Id" />حذف الصورة</label>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="w-field">
+            <label for="newImages">إضافة صور جديدة</label>
+            <input id="newImages" type="file" name="newImages" multiple accept="image/jpeg,image/png,image/webp" />
+            <small class="w-form-help">JPG أو PNG أو WEBP · كل صورة حتى 5 ميجابايت · الحد الأقصى 6 صور للإعلان.</small>
+            @Html.ValidationMessage("newImages", new { @class = "w-form-error" })
+        </div>
+    </fieldset>
+
+    <div class="w-form-actions">
+        <button type="submit" class="w-button w-button--primary">حفظ التعديلات</button>
+        <a class="w-form-link" asp-action="Index">إلغاء</a>
+    </div>
+</form>
+
+<form class="w-inline-form" method="post" asp-action="Delete" asp-route-id="@Model.Id"
+      data-confirm="حذف الإعلان نهائياً؟ مش هتقدر ترجّعه.">
+    <button type="submit" class="w-button w-button--secondary">حذف الإعلان</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

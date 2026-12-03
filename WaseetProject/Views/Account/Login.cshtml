@@ -1,0 +1,41 @@
+@model WaseetProject.BLL.ViewModels.UserViewModel.LoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    Layout = "_AuthLayout";
+}
+
+<div class="a-heading">
+    <h1>أهلاً بيك في وسيط</h1>
+    <p>سجّل دخولك عشان تحفظ عقاراتك.</p>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <p class="a-note" role="status">@success</p>
+}
+
+<form asp-controller="Account" asp-action="Login" method="post">
+    <div asp-validation-summary="ModelOnly" class="a-error" role="alert"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <label class="a-field">
+        البريد الإلكتروني
+        <input asp-for="Email" type="email" maxlength="120" autocomplete="username" />
+        <span asp-validation-for="Email" class="a-error"></span>
+    </label>
+
+    <label class="a-field">
+        كلمة المرور
+        <input asp-for="Password" maxlength="100" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="a-error"></span>
+    </label>
+
+    <label class="a-terms">
+        <input asp-for="RememberMe" />
+        تذكرني على هذا الجهاز
+    </label>
+
+    <button type="submit" class="w-button w-button--primary a-submit">تسجيل الدخول</button>
+</form>
+
+<p class="a-switch">لسه معندكش حساب؟ <a asp-action="Register">إنشاء حساب جديد</a></p>

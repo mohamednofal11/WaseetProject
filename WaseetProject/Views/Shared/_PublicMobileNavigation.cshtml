@@ -1,0 +1,22 @@
+@{
+    var role = User.GetRole();
+    var authed = User.IsAuthenticatedUser();
+    string Href(string key) => Url.Content("~" + SiteRoutes.ForPublic(key, role));
+}
+<dialog class="w-public-mobile" id="public-menu" aria-label="قائمة الموقع">
+    <button class="w-icon-button" type="button" data-close-dialog aria-label="إغلاق القائمة"><w-icon name="public-close" /></button>
+    <partial name="_PublicNavigation" />
+    <a class="w-button" href="@Href("favorites")">المفضلة</a>
+    @if (authed)
+    {
+        <a class="w-button" href="@Url.Content("~" + RoleHome.PathFor(role))">لوحة حسابي</a>
+        <a class="w-button" href="@Url.Content("~" + SiteRoutes.Profile)">الملف الشخصي</a>
+        <a class="w-button w-button--primary" href="@Href("add")">أضف عقارك</a>
+        <partial name="_LogoutButton" />
+    }
+    else
+    {
+        <a class="w-button" href="@Href("auth")">تسجيل الدخول</a>
+        <a class="w-button" href="@Href("register")">إنشاء حساب جديد</a>
+    }
+</dialog>

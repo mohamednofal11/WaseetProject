@@ -1,0 +1,178 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "عقارات مدينة السادات";
+    ViewData["Description"] = "وسيط — عقارات للبيع والإيجار في مدينة السادات، المنوفية، مصر.";
+    ViewData["NavKey"] = "home";
+    ViewData["MainClass"] = "w-home";
+    var listings = Url.Content("~" + SiteRoutes.Listings);
+    var neighborhoodImages = new[]
+    {
+        "https://images.unsplash.com/photo-1568899380839-bba35e99fbe3?auto=format&fit=crop&w=1200&q=85",
+        "https://images.unsplash.com/photo-1568898670347-1d70723b65f5?auto=format&fit=crop&w=1000&q=85",
+        "https://images.unsplash.com/photo-1546276933-ba48bfdf5d82?auto=format&fit=crop&w=1000&q=85",
+        "https://images.unsplash.com/photo-1790198576345-f1f1af9d458b?auto=format&fit=crop&w=1800&q=88",
+    };
+    string CategoryName(int id) => Model.Lookups.Categories.FirstOrDefault(c => c.Id == id)?.Name ?? "";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/pages/home.js" asp-append-version="true" defer></script>
+}
+
+<section class="w-home-hero" aria-labelledby="hero-title">
+    <div class="w-home-hero-deco" aria-hidden="true"></div>
+    <div class="w-container w-home-hero-grid">
+        <div class="w-home-hero-copy">
+            <span class="w-home-hero-kicker"><span></span>منصة عقارية متخصصة في مدينة السادات</span>
+            <h1 id="hero-title">بتدور على عقار<br />في <em>السادات؟</em></h1>
+            <p>شقق، فيلات، محلات، مكاتب وأراضي للبيع والإيجار في مكان واحد.</p>
+            <div class="w-home-hero-actions">
+                <a class="w-button w-button--primary w-home-button-large" href="#property-search">اكتشف العقارات <w-icon name="public-arrow" size="20" /></a>
+                <a class="w-button w-button--secondary w-home-button-large" href="@Url.Content("~" + SiteRoutes.ForPublic("add", User.GetRole()))">أضف عقارك</a>
+            </div>
+            <div class="w-home-trust-inline"><span class="w-home-avatar-stack" aria-hidden="true"><i>م</i><i>س</i><i>أ</i></span><span><b>اختيارات محلية</b><small>إعلانات من ملاك ووسطاء في السادات</small></span></div>
+        </div>
+        <div class="w-home-hero-visual">
+            <div class="w-home-hero-image"><img src="https://images.unsplash.com/photo-1790198576345-f1f1af9d458b?auto=format&fit=crop&w=1800&q=88" alt="منزل عصري بتصميم صحراوي حديث" fetchpriority="high" width="1800" height="1440" /></div>
+            <div class="w-home-floating-card"><span class="w-home-float-icon"><w-icon name="public-shield" size="20" /></span><span><b>تجربة أكثر أمانًا</b><small>نراجع المحتوى قبل النشر</small></span></div>
+            <span class="w-home-arch-line" aria-hidden="true"></span>
+        </div>
+    </div>
+
+    <div class="w-container w-home-search-wrap" id="property-search">
+        @* البحث: فورم GET عادي لصفحة التصفح، أسماء الحقول = خصائص PropertyFilterViewModel *@
+        <form class="w-home-search-panel" id="home-search" method="get" action="@listings" aria-label="البحث عن عقار">
+            <div class="w-home-search-top">
+                <div class="w-home-segmented" role="group" aria-label="نوع المعاملة">
+                    <button type="button" class="w-home-selected" data-transaction="Sale" aria-pressed="true">شراء</button>
+                    <button type="button" data-transaction="Rent" aria-pressed="false">إيجار</button>
+                </div>
+                <span class="w-home-search-hint"><w-icon name="public-location" size="17" />البحث داخل مدينة السادات</span>
+            </div>
+            <input type="hidden" name="ListingTypes" value="Sale" id="listing-type" />
+            <div class="w-home-search-fields">
+                <label>
+                    <span>نوع العقار</span>
+                    <select class="w-home-field" name="PropertyTypeIds" aria-label="نوع العقار">
+                        <option value="">كل العقارات</option>
+                        @foreach (var type in Model.Lookups.PropertyTypes)
+                        {
+                            <option value="@type.Id">@type.Name</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>الحي أو المنطقة</span>
+                    <select class="w-home-field" name="AreaIds" aria-label="الحي أو المنطقة">
+                        <option value="">كل المناطق</option>
+                        @foreach (var area in Model.Lookups.Areas)
+                        {
+                            <option value="@area.Id">@area.Name</option>
+                        }
+                    </select>
+                </label>
+                <details class="w-home-price" id="price-range">
+                    <summary><span class="w-home-price-label">نطاق السعر</span><span class="w-home-field"><span>أي سعر</span><w-icon name="public-chevron" size="16" /></span></summary>
+                    <div class="w-home-price-panel">
+                        <label>السعر الأدنى (جنيه)<input class="w-home-field" type="number" name="MinPrice" min="0" step="1" inputmode="numeric" /></label>
+                        <label>السعر الأقصى (جنيه)<input class="w-home-field" type="number" name="MaxPrice" min="0" step="1" inputmode="numeric" /></label>
+                    </div>
+                </details>
+                <button type="submit" class="w-button w-button--primary w-home-search-submit"><w-icon name="public-search" size="20" />ابحث عن عقارك</button>
+            </div>
+            <div class="w-home-search-extra"><a class="w-home-advanced" href="@listings">بحث متقدم <w-icon name="public-filter" size="16" /></a></div>
+        </form>
+    </div>
+</section>
+
+<section class="w-home-section w-home-categories-section">
+    <div class="w-container">
+        <div class="w-home-section-head"><div><span class="w-home-eyebrow">ابدأ من هنا</span><h2>بتدور على إيه؟</h2><p>اختار نوع العقار المناسب وابدأ رحلتك بسهولة.</p></div></div>
+        <div class="w-home-category-grid">
+            @for (var i = 0; i < Model.Lookups.PropertyTypes.Count; i++)
+            {
+                var type = Model.Lookups.PropertyTypes[i];
+                var count = Model.TypeCounts.GetValueOrDefault(type.Id);
+                <a class="w-home-category-card w-home-c@(i % 5)" href="@listings?PropertyTypeIds=@type.Id">
+                    @if (!string.IsNullOrWhiteSpace(type.ImageUrl))
+                    {
+                        <img src="@type.ImageUrl" alt="" loading="lazy" width="600" height="400" />
+                    }
+                    <span class="w-home-category-overlay"></span>
+                    <span class="w-home-category-copy"><b>@type.Name</b><small>@CategoryName(type.CategoryId) · @count عقار</small></span>
+                    <i><w-icon name="public-arrow" size="18" /></i>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="w-home-section w-home-latest" aria-labelledby="latest-title">
+    <div class="w-container">
+        <div class="w-home-section-head">
+            <div><span class="w-home-eyebrow">فرص مختارة</span><h2 id="latest-title">أحدث العقارات في السادات</h2><p>اكتشف أحدث الفرص العقارية المعروضة للبيع والإيجار.</p></div>
+            <a class="w-home-view-all" href="@listings">عرض كل العقارات <w-icon name="public-arrow" size="18" /></a>
+        </div>
+        <div class="w-property-grid" id="latest-properties">
+            @foreach (var property in Model.Latest)
+            {
+                <partial name="_PropertyCard" model="property" />
+            }
+            @if (Model.Latest.Count == 0)
+            {
+                <p role="status">لا توجد عقارات متاحة حاليًا.</p>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="w-home-section w-home-neighborhoods">
+    <div class="w-container">
+        <div class="w-home-section-head"><div><span class="w-home-eyebrow">اعرف منطقتك</span><h2>اكتشف العقارات حسب المنطقة</h2><p>تصفح العقارات المتاحة في كل حي ومنطقة من مدينة السادات.</p></div></div>
+        <div class="w-home-neighborhood-grid" tabindex="0" role="region" aria-label="مناطق مدينة السادات">
+            @for (var i = 0; i < Model.Lookups.Areas.Count; i++)
+            {
+                var area = Model.Lookups.Areas[i];
+                <a class="w-home-neighborhood-card" href="@listings?AreaIds=@area.Id">
+                    <img src="@neighborhoodImages[i % neighborhoodImages.Length]" alt="" loading="lazy" width="600" height="600" /><span></span>
+                    <div><b>@area.Name</b><small>@Model.AreaCounts.GetValueOrDefault(area.Id) عقار</small></div>
+                    <i><w-icon name="public-arrow" size="20" /></i>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="w-home-section w-home-how">
+    <div class="w-container">
+        <div class="w-home-section-head"><div><span class="w-home-eyebrow">خطوات بسيطة</span><h2>إزاي تلاقي عقارك مع وسيط؟</h2><p>من أول البحث لحد التواصل مع المعلن، كل حاجة واضحة وسهلة.</p></div></div>
+        <div class="w-home-steps">
+            <div class="w-home-step"><span class="w-home-step-num">01</span><i><w-icon name="public-search" size="29" /></i><h3>حدد اللي بتدور عليه</h3><p>اختار نوع العقار والمنطقة والسعر المناسب ليك.</p></div>
+            <div class="w-home-step"><span class="w-home-step-num">02</span><i><w-icon name="public-building" size="29" /></i><h3>شوف التفاصيل واختار المناسب</h3><p>شوف الصور والمواصفات واختار الفرصة المناسبة ليك.</p></div>
+            <div class="w-home-step"><span class="w-home-step-num">03</span><i><w-icon name="public-phone" size="29" /></i><h3>تواصل مباشرة مع المعلن</h3><p>كلم المالك أو الوسيط مباشرة من غير خطوات معقدة.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="w-home-owner-cta">
+    <div class="w-container w-home-owner-inner">
+        <div>
+            <span class="w-home-eyebrow w-home-light">للملاك والمعلنين</span><h2>عندك عقار وعايز تعرضه؟</h2>
+            <p>اعرض عقارك على وسيط ووصل للمهتمين بالشراء أو الإيجار في مدينة السادات.</p>
+            <a class="w-button w-home-button-white w-home-button-large" href="@Url.Content("~" + SiteRoutes.ForPublic("add", User.GetRole()))">أضف عقارك الآن <w-icon name="public-arrow" size="20" /></a>
+        </div>
+        <div class="w-home-owner-illustration" aria-hidden="true"><span class="w-home-sun"></span><span class="w-home-building-shape w-home-one"></span><span class="w-home-building-shape w-home-two"></span><span class="w-home-plant-shape"></span></div>
+    </div>
+</section>
+
+<section class="w-home-trust-section">
+    <div class="w-container w-home-trust-grid">
+        <div class="w-home-trust-title"><span><w-icon name="public-shield" size="30" /></span><div><h2>ثقة ووضوح في كل خطوة</h2><p>بنساعدك تاخد قرارك بمعلومات أوضح وتواصل مباشر.</p></div></div>
+        <div class="w-home-trust-points">
+            <div><w-icon name="public-check" size="20" /><span><b>مراجعة قبل النشر</b><small>نراجع اكتمال بيانات الإعلانات ومحتواها.</small></span></div>
+            <div><w-icon name="public-user" size="20" /><span><b>هوية المعلن واضحة</b><small>تعرف هل المعلن مالك أو وسيط أو مكتب عقاري.</small></span></div>
+        </div>
+    </div>
+</section>

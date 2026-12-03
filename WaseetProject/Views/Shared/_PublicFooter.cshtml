@@ -1,0 +1,39 @@
+@{
+    var role = User.GetRole();
+    string Href(string key) => Url.Content("~" + SiteRoutes.ForPublic(key, role));
+}
+<footer class="w-public-footer">
+    <div class="w-container">
+        <div class="w-footer-grid">
+            <section class="w-footer-brand">
+                <a class="w-logo" href="@Href("home")" aria-label="وسيط - الرئيسية"><span class="w-logo-mark"></span><span class="w-logo-name">وسيط<small>عقارك أقرب</small></span></a>
+                <p>منصتك العقارية في مدينة السادات. نقرّب المسافات بينك وبين عقارك القادم.</p>
+            </section>
+            <section>
+                <h3>روابط سريعة</h3>
+                <a href="@Href("home")">الرئيسية</a>
+                <a href="@Href("listings")">تصفح العقارات</a>
+                <a href="@Href("add")">أضف عقارك</a>
+                @if (!User.IsAuthenticatedUser())
+                {
+                    <a href="@Href("register")">إنشاء حساب جديد</a>
+                }
+            </section>
+            <section>
+                <h3>أنواع العقارات</h3>
+                <a href="@Href("apartments")">شقق سكنية</a>
+                <a href="@Href("villas")">فيلات</a>
+                <a href="@Href("land")">أراضٍ</a>
+                <a href="@Href("commercial")">عقارات تجارية</a>
+            </section>
+            <section>
+                <h3>تواصل معنا</h3>
+                <p>مدينة السادات، المنوفية، مصر</p>
+            </section>
+        </div>
+        <div class="w-footer-bottom">
+            <span>© @DateTime.Now.Year وسيط</span>
+            <a href="@Href("privacy")">سياسة الخصوصية</a>
+        </div>
+    </div>
+</footer>

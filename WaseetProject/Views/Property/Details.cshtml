@@ -1,0 +1,201 @@
+@model PropertyDetailsViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Description"] = string.IsNullOrWhiteSpace(Model.Description) ? null : (Model.Description.Length > 150 ? Model.Description[..150] : Model.Description);
+    ViewData["NavKey"] = "listings";
+    ViewData["MainClass"] = "d-details-page";
+
+    var rental = Model.ListingType == ListingType.Rent;
+    var period = rental
+        ? Model.RentPeriod switch { RentPeriod.Daily => "يوم", RentPeriod.Monthly => "شهر", RentPeriod.Yearly => "سنة", _ => null }
+        : null;
+    var price = Model.Price.ToString("N0", CultureInfo.InvariantCulture) + " جنيه" + (period is null ? "" : " / " + period);
+
+    var finishing = Model.FinishingType switch
+    {
+        FinishingType.Unfinished => "بدون تشطيب",
+        FinishingType.SemiFinished => "نصف تشطيب",
+        FinishingType.FullyFinished => "لوكس",
+        FinishingType.Luxury => "سوبر لوكس",
+        _ => null,
+    };
+
+    // نفس قواعد الفرونت القديم: غرف النوم للسكني بس، والحمامات والتشطيب مش للأراضي
+    var isResidential = Model.CategoryName == "سكني";
+    var isLand = Model.CategoryName == "أراضي";
+    var specs = new List<(string Icon, string Label, string Value)>
+    {
+        ("public-area", "المساحة", Model.SizeM2.ToString("#,0.##", CultureInfo.InvariantCulture) + " م²"),
+        ("public-building", "نوع العقار", Model.PropertyTypeName),
+        ("public-building", "التصنيف", Model.CategoryName),
+    };
+    if (isResidential && Model.Bedrooms is { } beds) specs.Add(("public-bed", "غرف النوم", beds.ToString()));
+    if (!isLand && Model.Bathrooms is { } baths) specs.Add(("public-bath", "الحمامات", baths.ToString()));
+    if (!isLand && finishing is not null) specs.Add(("public-key", "التشطيب", finishing));
+    if (Model.Floor is { } floor) specs.Add(("public-building", "الدور", floor.ToString()));
+
+    var advertiser = Model.Advertiser;
+    var hasCoords = Model.Latitude.HasValue && Model.Longitude.HasValue;
+    var contact = new ContactInfo(advertiser.Phone, advertiser.Whatsapp, $"{Model.Title} — {Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}");
+    var back = Context.Request.Path + Context.Request.QueryString;
+    var listings = Url.Content("~" + SiteRoutes.Listings);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/details.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/pages/property-details.js" asp-append-version="true" defer></script>
+}
+
+<div class="w-container d-details-top">
+    <nav class="w-breadcrumbs" aria-label="مسار التنقل">
+        <a href="@Url.Content("~/")">الرئيسية</a><w-icon name="public-arrow" />
+        <a href="@listings">تصفح العقارات</a><w-icon name="public-arrow" />
+        <span>@Model.AreaName</span>
+    </nav>
+
+    @if (Model.Status != PropertyStatus.Available)
+    {
+        @* العقار غير المنشور بيظهر لصاحبه بس *@
+        <div class="w-flash w-flash--error" role="status">هذا الإعلان غير منشور للعامة (الحالة: @StatusLabels.Property(Model.Status)). أنت فقط من تراه.</div>
+    }
+
+    <div class="d-details-title">
+        <div>
+            <div class="d-title-badges">
+                <span class="w-badge w-badge--approved">@(rental ? "للإيجار" : "للبيع")</span>
+                <span>تاريخ الإضافة: @Model.CreatedAt.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)</span>
+            </div>
+            <h1>@Model.Title</h1>
+            <p><w-icon name="public-location" /><span>@Model.AreaName، مدينة السادات، المنوفية</span></p>
+        </div>
+        <div class="d-detail-actions">
+            <button type="button" id="share" data-share-url="@Url.Content("~" + SiteRoutes.Property(Model.Id))"><w-icon name="public-share" />مشاركة</button>
+            <form class="w-inline-form" method="post" asp-controller="Favorites" asp-action="Toggle">
+                <input type="hidden" name="propertyId" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@back" />
+                <button id="save" type="submit" class="@(Model.IsFavorite ? "w-saved" : null)" aria-pressed="@(Model.IsFavorite ? "true" : "false")"><w-icon name="public-heart" />@(Model.IsFavorite ? "تم الحفظ" : "حفظ")</button>
+            </form>
+        </div>
+    </div>
+
+    @* المعرض: أول 3 صور + شريط مصغّرات، والضغط بيفتح النافذة الكبيرة (property-details.js) *@
+    @if (Model.Images.Count > 0)
+    {
+        <div class="d-gallery @(Model.Images.Count < 2 ? "single" : null)" id="gallery">
+            @for (var i = 0; i < Math.Min(3, Model.Images.Count); i++)
+            {
+                <button type="button" class="@(i == 0 ? "d-gallery-main" : null)" data-gallery-open="@i" aria-label="تكبير صورة @(i + 1)">
+                    <img src="@Model.Images[i].Url" alt="@Model.Title — صورة @(i + 1)" loading="@(i == 0 ? "eager" : "lazy")" />
+                </button>
+            }
+        </div>
+        @if (Model.Images.Count > 1)
+        {
+            <div class="d-thumbnails" aria-label="صور العقار">
+                @for (var i = 0; i < Model.Images.Count; i++)
+                {
+                    <button type="button" data-thumb data-src="@Model.Images[i].Url" data-alt="@Model.Title — صورة @(i + 1)" aria-label="عرض صورة @(i + 1)" aria-pressed="@(i == 0 ? "true" : "false")">
+                        <img src="@Model.Images[i].Url" alt="" loading="lazy" />
+                    </button>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="d-gallery single" id="gallery">لا توجد صور لهذا العقار.</div>
+    }
+
+    <div class="d-details-layout">
+        <div class="d-details-content">
+            <section class="d-detail-card">
+                <div class="d-price-line"><div><span>السعر المطلوب</span><strong>@price</strong></div></div>
+                <div class="d-summary-grid">
+                    @foreach (var spec in specs)
+                    {
+                        <div><i><w-icon name="@spec.Icon" /></i><span><small>@spec.Label</small><b>@spec.Value</b></span></div>
+                    }
+                </div>
+            </section>
+
+            <section class="d-detail-card d-prose">
+                <h2>وصف العقار</h2>
+                <p>@(string.IsNullOrWhiteSpace(Model.Description) ? "لم يضف المعلن وصفًا لهذا العقار." : Model.Description)</p>
+            </section>
+
+            <section class="d-detail-card">
+                <div class="d-location-head"><div><h2>موقع العقار</h2><p>@Model.AreaName، مدينة السادات</p></div><span>بيانات المنطقة المتاحة</span></div>
+                <div class="d-location-unavailable">
+                    <p>
+                        @if (hasCoords)
+                        {
+                            <text>إحداثيات المنطقة المتاحة: @Model.Latitude، @Model.Longitude. الخريطة التفاعلية غير متاحة لعدم اعتماد مزود خرائط.</text>
+                        }
+                        else
+                        {
+                            <text>الخريطة غير متاحة: لا توجد إحداثيات مسجلة لهذه المنطقة. الموقع الدقيق يوضحه المعلن عند التواصل.</text>
+                        }
+                    </p>
+                </div>
+            </section>
+
+            @if (Model.Related.Count > 0)
+            {
+                <section>
+                    <h2>عقارات ممكن تعجبك</h2>
+                    <div class="w-property-grid d-related">
+                        @foreach (var related in Model.Related)
+                        {
+                            <partial name="_PropertyCard" model="related" />
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+
+        <aside class="d-advertiser-card">
+            <span class="d-ad-label">بيانات المعلن</span>
+            <div class="d-advertiser-profile">
+                <span class="d-advertiser-avatar" style="overflow:hidden">
+                    @if (!string.IsNullOrWhiteSpace(advertiser.LogoUrl))
+                    {
+                        <img src="@advertiser.LogoUrl" alt="@advertiser.FullName" style="inline-size:100%;block-size:100%;object-fit:cover" />
+                    }
+                    else
+                    {
+                        @(advertiser.FullName.Length > 0 ? advertiser.FullName[..1] : "؟")
+                    }
+                </span>
+                <div>
+                    <h3>@advertiser.FullName</h3>
+                    <p>@SiteRoutes.RoleLabel(advertiser.RoleName)</p>
+                    @if (advertiser.IsVerified)
+                    {
+                        <span class="d-verified">موثّق</span>
+                    }
+                </div>
+            </div>
+            <a class="d-profile-link" href="@Url.Content("~" + SiteRoutes.Advertiser(advertiser.Id))">عرض الملف وكل العقارات <w-icon name="public-arrow" /></a>
+            <div><partial name="_ContactButtons" model="contact" /></div>
+            @if (string.IsNullOrWhiteSpace(advertiser.Phone) && string.IsNullOrWhiteSpace(advertiser.Whatsapp))
+            {
+                <p class="d-unavailable">لم تُضف بيانات هاتف أو واتساب لهذا المعلن.</p>
+            }
+            <div class="d-safety"><w-icon name="public-shield" /><p><b>نصيحة للأمان</b><small>عاين العقار وتأكد من المستندات قبل دفع أي مبلغ.</small></p></div>
+        </aside>
+    </div>
+</div>
+
+<div class="d-mobile-contact"><partial name="_ContactButtons" model="contact" /></div>
+
+<dialog class="w-modal d-gallery-dialog" id="gallery-dialog" aria-label="معرض صور العقار">
+    <div class="w-modal-header"><h2>صور العقار</h2><button class="w-icon-button" type="button" data-close-dialog aria-label="إغلاق معرض الصور"><w-icon name="public-close" /></button></div>
+    <img id="large-image" alt="" />
+    <div class="d-gallery-nav">
+        <button class="w-button" type="button" data-gallery-step="-1">السابق</button>
+        <span id="large-count" role="status"></span>
+        <button class="w-button" type="button" data-gallery-step="1">التالي</button>
+    </div>
+</dialog>

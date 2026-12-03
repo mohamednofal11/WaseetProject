@@ -1,0 +1,32 @@
+@{
+    var role = User.GetRole();
+    var authed = User.IsAuthenticatedUser();
+    string Href(string key) => Url.Content("~" + SiteRoutes.ForPublic(key, role));
+}
+<header class="w-public-header">
+    <div class="w-container w-public-header-inner">
+        <a class="w-logo" href="@Href("home")" aria-label="وسيط - الرئيسية"><span class="w-logo-mark"></span><span class="w-logo-name">وسيط<small>عقارك أقرب</small></span></a>
+        <div class="w-public-nav-desktop"><partial name="_PublicNavigation" /></div>
+        <div class="w-public-actions">
+            <a class="w-icon-button w-public-favorite" href="@Href("favorites")" aria-label="المفضلة"><w-icon name="public-heart" /></a>
+            @if (authed)
+            {
+                <details class="w-dropdown w-public-account">
+                    <summary class="w-button w-public-login">@User.GetFullName()</summary>
+                    <div class="w-dropdown-panel">
+                        <a href="@Url.Content("~" + RoleHome.PathFor(role))">لوحة حسابي</a>
+                        <a href="@Url.Content("~" + SiteRoutes.Profile)">الملف الشخصي</a>
+                        <partial name="_LogoutButton" />
+                    </div>
+                </details>
+            }
+            else
+            {
+                <a class="w-button w-public-login" href="@Href("auth")">تسجيل الدخول</a>
+            }
+            <a class="w-button w-button--primary w-public-add" href="@Href("add")"><w-icon name="public-building" />أضف عقارك</a>
+            <button class="w-icon-button w-public-menu" type="button" data-open-dialog="public-menu" aria-controls="public-menu" aria-expanded="false" aria-label="فتح القائمة"><w-icon name="public-menu" /></button>
+        </div>
+    </div>
+</header>
+<partial name="_PublicMobileNavigation" />

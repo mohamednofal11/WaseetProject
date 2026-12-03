@@ -1,0 +1,9 @@
+@* رسائل TempData (Success / Error) بعد أي POST + Redirect *@
+@if (TempData["Success"] is string ok)
+{
+    <div class="w-flash" role="status">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="w-flash w-flash--error" role="alert">@err</div>
+}

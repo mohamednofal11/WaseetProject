@@ -1,0 +1,57 @@
+@model WaseetProject.BLL.ViewModels.DashboardViewModel.AccountDashboardViewModel
+@{
+    ViewData["Title"] = "لوحة التحكم";
+    ViewData["NavKey"] = "home";
+    Layout = "_AccountLayout";
+    var canAdd = (bool)(ViewData["CanAdd"] ?? true);   // [المكاتب والموظفين] الموظف ممكن ميعملش إضافة
+    int Count(PropertyStatus s) => Model.StatusCounts.GetValueOrDefault(s);
+    (string Label, int Value)[] stats =
+    {
+        ("إجمالي العقارات", Model.TotalProperties),
+        ("إجمالي المشاهدات", Model.TotalViews),
+        ("منشور", Count(PropertyStatus.Available)),
+        ("قيد المراجعة", Count(PropertyStatus.Pending)),
+        ("مرفوض", Count(PropertyStatus.Rejected)),
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div><h1>لوحة التحكم</h1><p>@(ViewData["OfficeName"] is string office
+                                    ? $"أهلاً بيك، أنت موظف في مكتب «{office}». دي العقارات المسندة لك."
+                                    : "أهلاً بيك في حسابك على وسيط، تابع حالة عقاراتك بسهولة.")</p></div>
+    @if (canAdd)
+    {
+        <a class="w-button w-button--primary" asp-controller="Owner" asp-action="Create">أضف عقار جديد</a>
+    }
+</div>
+
+<div class="o-stats">
+    @foreach (var stat in stats)
+    {
+        <div class="o-stat"><div><strong>@stat.Value</strong><small>@stat.Label</small></div></div>
+    }
+</div>
+
+<section class="o-panel">
+    <div class="o-heading">
+        <div><h2>أحدث عقاراتي</h2><p>آخر الإعلانات وحالة النشر الحالية.</p></div>
+        <a asp-controller="Owner" asp-action="Index">عرض الكل</a>
+    </div>
+    @if (Model.RecentProperties.Count == 0)
+    {
+        <div class="w-empty">
+            <p>لسه ما أضفتش أي عقار.</p>
+            @if (canAdd)
+            {
+                <a class="w-button w-button--primary" asp-controller="Owner" asp-action="Create">أضف أول عقار</a>
+            }
+        </div>
+    }
+    else
+    {
+        <partial name="_MyPropertiesTable" model="Model.RecentProperties" />
+    }
+</section>

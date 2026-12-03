@@ -1,0 +1,11 @@
+@{
+}
+<header class="w-account-header">
+    <div class="w-shell-header-actions">
+        <button class="w-icon-button w-sidebar-trigger" type="button" data-open-dialog="account-menu" aria-controls="account-menu" aria-expanded="false" aria-label="فتح القائمة"><w-icon name="account-menu" /></button>
+        <span>لوحة التحكم</span>
+    </div>
+    <div class="w-shell-header-actions">
+        <partial name="_UserSummary" model="UserSummary.From(User)" />
+    </div>
+</header>

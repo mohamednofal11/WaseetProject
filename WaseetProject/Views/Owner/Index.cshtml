@@ -1,0 +1,120 @@
+@model List<Property>
+@using System.Globalization
+@{
+    ViewData["Title"] = "عقاراتي";
+    ViewData["NavKey"] = "properties";
+    Layout = "_AccountLayout";
+
+    var search = (string)ViewBag.Search;
+    var status = (PropertyStatus?)ViewBag.Status;
+
+    // [المكاتب والموظفين] صلاحيات المستخدم الحالي (الموظف ممكن ميعملش إضافة/تعديل/حذف)
+    var canAdd = (bool)(ViewData["CanAdd"] ?? true);
+    var canEdit = (bool)(ViewData["CanEdit"] ?? true);
+    var canDelete = (bool)(ViewData["CanDelete"] ?? true);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div><h1>عقاراتي</h1><p>ابحث في إعلاناتك وتابع حالة النشر.</p></div>
+    @if (canAdd)
+    {
+        <a class="w-button w-button--primary" asp-action="Create">إضافة عقار</a>
+    }
+</div>
+
+<section class="o-panel">
+    @* البحث + فلتر الحالة *@
+    <form method="get" asp-action="Index" class="o-toolbar" role="search">
+        <div class="w-field">
+            <label for="search">البحث بعنوان العقار</label>
+            <input id="search" type="search" name="search" value="@search" placeholder="ابحث بعنوان العقار..." maxlength="100" />
+        </div>
+        <div class="w-field">
+            <label for="status">الحالة</label>
+            <select id="status" name="status">
+                <option value="">الكل</option>
+                @foreach (var s in StatusLabels.Tabs)
+                {
+                    <option value="@s" selected="@(status == s)">@StatusLabels.Property(s)</option>
+                }
+            </select>
+        </div>
+        <div class="w-field">
+            <label>&nbsp;</label>
+            <button class="w-button w-button--secondary" type="submit">بحث</button>
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <div class="w-empty">
+            <p>مفيش عقارات لسه.</p>
+            @if (canAdd)
+            {
+                <a class="w-button w-button--primary" asp-action="Create">أضف عقار</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="w-table-wrap">
+            <table class="w-table">
+                <caption class="sr-only">عقاراتي</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">العقار</th>
+                        <th scope="col">السعر</th>
+                        <th scope="col">الحالة</th>
+                        <th scope="col">المشاهدات</th>
+                        <th scope="col">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    var mainImage = p.propertyImages.OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder).FirstOrDefault();
+                    <tr>
+                        <td data-label="العقار">
+                            <div class="o-table-property">
+                                @if (mainImage != null)
+                                {
+                                    <img src="@mainImage.Url" alt="" width="56" height="48" loading="lazy" />
+                                }
+                                <span>
+                                    <strong>@p.Title</strong>
+                                    <small>@p.PropertyType.Name · @p.Area.Name · @(p.ListingType == ListingType.Rent ? "للإيجار" : "للبيع")</small>
+                                </span>
+                            </div>
+                        </td>
+                        <td data-label="السعر">@p.Price.ToString("N0", CultureInfo.InvariantCulture) جنيه</td>
+                        <td data-label="الحالة"><span class="w-badge @StatusLabels.BadgeClass(p.Status)">@StatusLabels.Property(p.Status)</span></td>
+                        <td data-label="المشاهدات">@p.ViewsCount</td>
+                        <td data-label="إجراءات">
+                            <div class="o-actions">
+                                @if (p.Status == PropertyStatus.Available)
+                                {
+                                    <a class="w-button w-button--secondary" href="@Url.Content("~" + SiteRoutes.Property(p.Id))">عرض</a>
+                                }
+                                @if (canEdit && StatusLabels.IsEditable(p.Status))
+                                {
+                                    <a class="w-button w-button--secondary" asp-action="Edit" asp-route-id="@p.Id">تعديل</a>
+                                }
+                                @if (canDelete)
+                                {
+                                    <form class="w-inline-form" method="post" asp-action="Delete" asp-route-id="@p.Id"
+                                          data-confirm="حذف الإعلان «@p.Title» نهائياً؟ مش هتقدر ترجّعه.">
+                                        <button type="submit" class="w-button w-button--secondary">حذف</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

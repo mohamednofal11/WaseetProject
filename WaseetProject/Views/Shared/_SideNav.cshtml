@@ -1,0 +1,8 @@
+@model IReadOnlyList<NavItem>
+@{
+    var active = ViewData["NavKey"] as string;
+}
+@foreach (var item in Model)
+{
+    <a href="@Url.Content("~" + item.Href)" aria-current="@(item.Key == active ? "page" : null)"><w-icon name="@item.Icon" />@item.Label</a>
+}

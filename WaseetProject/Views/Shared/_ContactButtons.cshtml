@@ -1,0 +1,22 @@
+@model ContactInfo
+@* أزرار التواصل: واتساب واتصال. لو الرقم مش متاح الزرار بيتعطّل *@
+@{
+    var tel = ContactLinks.Tel(Model.Phone);
+    var wa = ContactLinks.WhatsApp(Model.Whatsapp, Model.WhatsAppText);
+}
+@if (wa is not null)
+{
+    <a class="w-button d-whatsapp" href="@wa" target="_blank" rel="noopener noreferrer"><w-icon name="public-message" />واتساب</a>
+}
+else
+{
+    <button class="w-button d-whatsapp" type="button" disabled aria-label="واتساب: بيانات التواصل غير متاحة"><w-icon name="public-message" />واتساب</button>
+}
+@if (tel is not null)
+{
+    <a class="w-button w-button--primary" href="@tel"><w-icon name="public-phone" />اتصل الآن</a>
+}
+else
+{
+    <button class="w-button w-button--primary" type="button" disabled aria-label="الهاتف: بيانات التواصل غير متاحة"><w-icon name="public-phone" />اتصل الآن</button>
+}

@@ -1,0 +1,15 @@
+@model UserSummary
+@* صندوق المستخدم في هيدر الحساب/الإدارة: الصورة (أو أول حرف من الاسم) + الاسم + نوع الحساب *@
+<a class="w-shell-user" href="@Url.Content("~" + SiteRoutes.Profile)">
+    <span class="w-avatar" aria-hidden="true">
+        @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+        {
+            <img src="@Model.AvatarUrl" alt="" width="38" height="38" />
+        }
+        else
+        {
+            @Model.Initial
+        }
+    </span>
+    <span class="w-shell-user-copy"><strong>@Model.Name</strong><small>@Model.RoleLabel</small></span>
+</a>

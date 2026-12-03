@@ -1,0 +1,275 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using WaseetProject.BLL.Common;
+using WaseetProject.BLL.Services.Interfaces;
+using WaseetProject.BLL.ViewModels.OwnerViewModel;
+using WaseetProject.DAL.Entities.Enums;
+using WaseetProject.Models;
+using WaseetProject.Security;
+
+namespace WaseetProject.Controllers
+{
+    // عقارات المالك: عرض / إضافة / تعديل / حذف
+    // [المكاتب والموظفين] الموظف بيدخل هنا برضه، بس مقيّد بنطاقه وصلاحياته (GetScopeAsync)
+    [Authorize(Policy = Policies.ListingsAccess)]
+    public class OwnerController : BaseController
+    {
+        private const int MaxImages = 6;
+        private const long MaxImageSize = 5 * 1024 * 1024;          // 5 ميجا للصورة
+        private const long MaxRequestSize = 36L * 1024 * 1024;      // 6 صور × 5 ميجا + هامش
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
+
+        private readonly IOwnerService ownerService;
+        private readonly IWebHostEnvironment env;
+        private readonly IOfficeAccessService office;
+
+        public OwnerController(IOwnerService _ownerService, IWebHostEnvironment _env, IOfficeAccessService _office)
+        {
+            ownerService = _ownerService;
+            env = _env;
+            office = _office;
+        }
+
+        // نطاق عقارات المستخدم وصلاحياته، أو null لو مش مسموحله (موظف موقوف أو من غير صلاحيات)
+        private async Task<PropertyScope?> GetScopeAsync()
+        {
+            var result = await office.GetPropertyScopeAsync(CurrentUserId, HttpContext.RequestAborted);
+            return result.Succeeded ? result.Value : null;
+        }
+
+        // عرض عقاراتي
+
+        public async Task<IActionResult> Index(string? search, PropertyStatus? status)
+        {
+            var scope = await GetScopeAsync();
+            if (scope is null || !scope.CanView) return Forbid();
+
+            var properties = await ownerService.GetMyPropertiesAsync(scope.PublisherId, search, status, scope.AssignedAgentId);
+
+            ViewData["CanAdd"] = scope.CanAdd;
+            ViewData["CanEdit"] = scope.CanEdit;
+            ViewData["CanDelete"] = scope.CanDelete;
+
+            ViewBag.Search = search;
+            ViewBag.Status = status;
+            return View(properties);
+        }
+
+        // إضافة
+
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            var scope = await GetScopeAsync();
+            if (scope is null || !scope.CanAdd) return Forbid();
+
+            await FillListsAsync();
+            return View(new OwnerPropertyViewModel());
+        }
+
+        [HttpPost, RequestSizeLimit(MaxRequestSize)]
+        public async Task<IActionResult> Create(OwnerPropertyViewModel model, List<IFormFile>? newImages)
+        {
+            var scope = await GetScopeAsync();
+            if (scope is null || !scope.CanAdd) return Forbid();
+
+            var files = NonEmpty(newImages);
+            await ValidateFormAsync(model, files, 0);
+
+            if (!ModelState.IsValid)
+            {
+                await FillListsAsync();
+                return View(model);
+            }
+
+            var urls = await SaveImagesAsync(files);
+            // الموظف بيضيف باسم المكتب (PublisherId) والعقار بيتسند له تلقائي
+            await ownerService.CreateAsync(scope.PublisherId, model, urls, scope.IsEmployee ? CurrentUserId : null);
+
+            TempData["Success"] = "تم إرسال الإعلان للمراجعة. هيتنشر بعد موافقة الإدارة.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // تعديل
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var scope = await GetScopeAsync();
+            if (scope is null || !scope.CanEdit) return Forbid();
+
+            var property = await ownerService.GetMyPropertyAsync(scope.PublisherId, id, scope.AssignedAgentId);
+            if (property == null)
+                return MissingPage("العقار غير موجود", "الإعلان ده مش موجود أو مش بتاعك.");
+
+            if (!StatusLabels.IsEditable(property.Status))
+            {
+                TempData["Error"] = "لا يمكن تعديل إعلان بعد بيعه أو تأجيره أو انتهائه.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            await FillListsAsync();
+            ViewBag.ExistingImages = OrderedImages(property);
+            return View(ownerService.ToViewModel(property));
+        }
+
+        [HttpPost, RequestSizeLimit(MaxRequestSize)]
+        public async Task<IActionResult> Edit(int id, OwnerPropertyViewModel model, List<IFormFile>? newImages, List<int>? removedImageIds)
+        {
+            var scope = await GetScopeAsync();
+            if (scope is null || !scope.CanEdit) return Forbid();
+
+            var property = await ownerService.GetMyPropertyAsync(scope.PublisherId, id, scope.AssignedAgentId);
+            if (property == null)
+                return MissingPage("العقار غير موجود", "الإعلان ده مش موجود أو مش بتاعك.");
+
+            if (!StatusLabels.IsEditable(property.Status))
+            {
+                TempData["Error"] = "لا يمكن تعديل إعلان بعد بيعه أو تأجيره أو انتهائه.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            model.Id = id;
+            removedImageIds ??= new List<int>();
+            var files = NonEmpty(newImages);
+
+            // الصور اللي هتفضل بعد المسح
+            var keptCount = property.propertyImages.Count(i => !removedImageIds.Contains(i.Id));
+            await ValidateFormAsync(model, files, keptCount);
+
+            if (!ModelState.IsValid)
+            {
+                await FillListsAsync();
+                ViewBag.ExistingImages = OrderedImages(property);
+                return View(model);
+            }
+
+            // نحتفظ بروابط الصور اللي هتتمسح قبل ما الـ Service يمسحها من الداتابيز
+            var removedUrls = property.propertyImages
+                .Where(i => removedImageIds.Contains(i.Id))
+                .Select(i => i.Url)
+                .ToList();
+
+            var urls = await SaveImagesAsync(files);
+            await ownerService.UpdateAsync(property, model, removedImageIds, urls);
+
+            foreach (var url in removedUrls)
+                DeleteImageFile(url);
+
+            TempData["Success"] = "تم حفظ التعديلات. الإعلان رجع قيد المراجعة.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // حذف
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var scope = await GetScopeAsync();
+            if (scope is null || !scope.CanDelete) return Forbid();
+
+            var property = await ownerService.GetMyPropertyAsync(scope.PublisherId, id, scope.AssignedAgentId);
+            if (property == null)
+                return MissingPage("العقار غير موجود", "الإعلان ده مش موجود أو مش بتاعك.");
+
+            var urls = property.propertyImages.Select(i => i.Url).ToList();
+            await ownerService.DeleteAsync(property);
+
+            foreach (var url in urls)
+                DeleteImageFile(url);
+
+            TempData["Success"] = "تم حذف الإعلان.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // مساعدات
+
+        // القوائم المنسدلة (نوع الوحدة والمنطقة)
+        private async Task FillListsAsync()
+        {
+            ViewBag.TypeList = new SelectList(await ownerService.GetPropertyTypesAsync(), "Id", "Name");
+            ViewBag.AreaList = new SelectList(await ownerService.GetAreasAsync(), "Id", "Name");
+        }
+
+        private static List<IFormFile> NonEmpty(List<IFormFile>? files)
+        {
+            return files?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
+        }
+
+        private static List<WaseetProject.DAL.Entities.PropertyImage> OrderedImages(WaseetProject.DAL.Entities.Property property)
+        {
+            return property.propertyImages
+                .OrderByDescending(i => i.IsMain)
+                .ThenBy(i => i.SortOrder)
+                .ToList();
+        }
+
+        // تحقق إضافي على اللي الـ DataAnnotations مش بتغطيه
+        private async Task ValidateFormAsync(OwnerPropertyViewModel model, List<IFormFile> files, int keptImagesCount)
+        {
+            if (model.ListingType == ListingType.Rent && model.RentPeriod == null)
+                ModelState.AddModelError(nameof(model.RentPeriod), "فترة الإيجار مطلوبة");
+
+            if (model.PropertyTypeId > 0 && !await ownerService.PropertyTypeExistsAsync(model.PropertyTypeId))
+                ModelState.AddModelError(nameof(model.PropertyTypeId), "نوع الوحدة غير صحيح");
+
+            if (model.AreaId > 0 && !await ownerService.AreaExistsAsync(model.AreaId))
+                ModelState.AddModelError(nameof(model.AreaId), "المنطقة غير متاحة");
+
+            if (keptImagesCount + files.Count > MaxImages)
+                ModelState.AddModelError("newImages", $"الحد الأقصى {MaxImages} صور للإعلان.");
+
+            foreach (var file in files)
+            {
+                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                if (!AllowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError("newImages", "الصور المسموحة: JPG أو PNG أو WEBP فقط.");
+                    break;
+                }
+                if (file.Length > MaxImageSize)
+                {
+                    ModelState.AddModelError("newImages", "حجم الصورة يجب ألا يزيد عن 5 ميجابايت.");
+                    break;
+                }
+            }
+        }
+
+        // بيحفظ الصور في wwwroot/uploads/properties وبيرجّع روابطها
+        private async Task<List<string>> SaveImagesAsync(List<IFormFile> files)
+        {
+            var urls = new List<string>();
+            if (files.Count == 0) return urls;
+
+            var folder = Path.Combine(env.WebRootPath, "uploads", "properties");
+            Directory.CreateDirectory(folder);
+
+            foreach (var file in files)
+            {
+                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                var fileName = $"{CurrentUserId}-{Guid.NewGuid():N}{extension}";
+
+                using (var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                urls.Add("/uploads/properties/" + fileName);
+            }
+
+            return urls;
+        }
+
+        // بيمسح ملف الصورة من السيرفر (بس لو من اللي اترفع عندنا)
+        private void DeleteImageFile(string url)
+        {
+            const string prefix = "/uploads/properties/";
+            if (!url.StartsWith(prefix)) return;
+
+            var path = Path.Combine(env.WebRootPath, "uploads", "properties", Path.GetFileName(url));
+            if (System.IO.File.Exists(path))
+                System.IO.File.Delete(path);
+        }
+    }
+}

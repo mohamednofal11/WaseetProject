@@ -1,0 +1,99 @@
+@model WaseetProject.BLL.ViewModels.EmployeeViewModel.EmployeesPageViewModel
+@{
+    ViewData["Title"] = "موظفو المكتب";
+    ViewData["NavKey"] = "employees";
+    Layout = "_AccountLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div><h1>موظفو المكتب</h1><p>أضف موظفين وحدد صلاحياتهم والعقارات المسندة لكل واحد.</p></div>
+    <div class="o-actions">
+        <a class="w-button w-button--secondary" asp-action="Assignments">إسناد العقارات</a>
+        <a class="w-button w-button--primary" asp-action="Create">إضافة موظف</a>
+    </div>
+</div>
+
+<section class="o-panel">
+    <form method="get" asp-action="Index" class="o-toolbar" role="search">
+        <div class="w-field">
+            <label for="search">البحث بالاسم أو البريد</label>
+            <input id="search" type="search" name="search" value="@Model.Search" placeholder="اسم الموظف أو بريده..." maxlength="100" />
+        </div>
+        <div class="w-field">
+            <label>&nbsp;</label>
+            <button class="w-button w-button--secondary" type="submit">بحث</button>
+        </div>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="w-empty">
+            <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "لسه ما أضفتش أي موظف." : "مفيش موظف بالبحث ده.")</p>
+            <a class="w-button w-button--primary" asp-action="Create">أضف أول موظف</a>
+        </div>
+    }
+    else
+    {
+        <div class="w-table-wrap">
+            <table class="w-table">
+                <caption class="sr-only">موظفو المكتب</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">الموظف</th>
+                        <th scope="col">الموبايل</th>
+                        <th scope="col">الصلاحيات</th>
+                        <th scope="col">العقارات المسندة</th>
+                        <th scope="col">الحالة</th>
+                        <th scope="col">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var e in Model.Items)
+                {
+                    <tr>
+                        <td data-label="الموظف">
+                            <span><strong>@e.FullName</strong><small dir="ltr" style="display:block;text-align:right">@e.Email</small></span>
+                        </td>
+                        <td data-label="الموبايل"><span dir="ltr">@e.Phone</span></td>
+                        <td data-label="الصلاحيات">@EmployeeLabels.Permissions(e.Permissions)</td>
+                        <td data-label="العقارات المسندة">
+                            @if (e.AssignedPropertiesCount > 0)
+                            {
+                                <a asp-action="Assignments" asp-route-employeeId="@e.UserId">@e.AssignedPropertiesCount</a>
+                            }
+                            else
+                            {
+                                <span>0</span>
+                            }
+                        </td>
+                        <td data-label="الحالة"><span class="w-badge @EmployeeLabels.StatusBadge(e)">@EmployeeLabels.Status(e)</span></td>
+                        <td data-label="إجراءات">
+                            <div class="o-actions">
+                                <a class="w-button w-button--secondary" asp-action="Permissions" asp-route-id="@e.UserId">الصلاحيات</a>
+                                @if (e.IsMembershipActive)
+                                {
+                                    <form class="w-inline-form" method="post" asp-action="SetActive" asp-route-id="@e.UserId"
+                                          data-confirm="إيقاف الموظف «@e.FullName»؟ عقاراته المسندة هترجع للمكتب.">
+                                        <input type="hidden" name="active" value="false" />
+                                        <button type="submit" class="w-button w-button--secondary">إيقاف</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form class="w-inline-form" method="post" asp-action="SetActive" asp-route-id="@e.UserId">
+                                        <input type="hidden" name="active" value="true" />
+                                        <button type="submit" class="w-button w-button--secondary">تفعيل</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

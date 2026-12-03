@@ -1,0 +1,43 @@
+@* Layout لوحة الإدارة (للأدمن بس: الـ Controller عليه [Authorize(Policy = Policies.AdminOnly)]) *@
+@{
+    var title = ViewData["Title"] as string;
+    var menu = SiteRoutes.AdminMenu();
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@(string.IsNullOrWhiteSpace(title) ? "لوحة الإدارة" : title) | وسيط</title>
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reset.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/typography.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/razor.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-shell="admin">
+    <a class="w-skip" href="#main-content">انتقل إلى المحتوى</a>
+    <div class="w-admin">
+        <div class="w-sidebar-slot" data-sidebar-home>
+            <partial name="_AdminSidebar" model="menu" />
+        </div>
+        <div class="w-admin-body">
+            <partial name="_AdminHeader" />
+            <main id="main-content" tabindex="-1" class="w-admin-content">
+                <partial name="_AdminBreadcrumbs" />
+                <partial name="_Flash" />
+                @RenderBody()
+            </main>
+        </div>
+        <partial name="_AdminMobileNavigation" />
+    </div>
+    <script src="~/js/core/layout.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

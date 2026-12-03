@@ -1,0 +1,55 @@
+@model IReadOnlyList<MyPropertyViewModel>
+@using System.Globalization
+@* جدول عقارات الناشر (الداشبورد + عقاراتي) *@
+@{
+    // [المكاتب والموظفين] صلاحيات المستخدم الحالي (الموظف ممكن ميعملش تعديل/حذف)
+    var canEdit = (bool)(ViewData["CanEdit"] ?? true);
+    var canDelete = (bool)(ViewData["CanDelete"] ?? true);
+}
+<div class="w-table-wrap">
+    <table class="w-table">
+        <caption class="sr-only">عقاراتي</caption>
+        <thead>
+            <tr><th scope="col">العقار</th><th scope="col">السعر</th><th scope="col">الحالة</th><th scope="col">المشاهدات</th><th scope="col">إجراءات</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            var rent = p.ListingType == ListingType.Rent;
+            <tr>
+                <td data-label="العقار">
+                    <div class="o-table-property">
+                        @if (!string.IsNullOrWhiteSpace(p.MainImageUrl))
+                        {
+                            <img src="@p.MainImageUrl" alt="" width="56" height="48" loading="lazy" />
+                        }
+                        <span><strong>@p.Title</strong><small>@p.PropertyTypeName · @p.AreaName · @(rent ? "للإيجار" : "للبيع")</small></span>
+                    </div>
+                </td>
+                <td data-label="السعر">@p.Price.ToString("N0", CultureInfo.InvariantCulture) جنيه</td>
+                <td data-label="الحالة"><span class="w-badge @StatusLabels.BadgeClass(p.Status)">@StatusLabels.Property(p.Status)</span></td>
+                <td data-label="المشاهدات">@p.ViewsCount</td>
+                <td data-label="إجراءات">
+                    <div class="o-actions">
+                        @if (p.Status == PropertyStatus.Available)
+                        {
+                            <a class="w-button w-button--secondary" href="@Url.Content("~" + SiteRoutes.Property(p.Id))">عرض</a>
+                        }
+                        @if (canEdit && StatusLabels.IsEditable(p.Status))
+                        {
+                            <a class="w-button w-button--secondary" asp-controller="Owner" asp-action="Edit" asp-route-id="@p.Id">تعديل</a>
+                        }
+                        @if (canDelete)
+                        {
+                            <form class="w-inline-form" method="post" asp-controller="Owner" asp-action="Delete" asp-route-id="@p.Id"
+                                  data-confirm="حذف الإعلان «@p.Title» نهائياً؟ مش هتقدر ترجّعه.">
+                                <button type="submit" class="w-button w-button--secondary">حذف</button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

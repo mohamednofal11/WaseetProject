@@ -1,0 +1,69 @@
+@model WaseetProject.Models.ProfilePageViewModel
+@{
+    ViewData["Title"] = "حسابي";
+    ViewData["NavKey"] = "profile";
+    Layout = User.GetRole() == "admin" ? "_AdminLayout" : "_AccountLayout";
+    var profile = Model.Profile!;
+}
+
+<div class="w-form-page">
+    <h1>حسابي</h1>
+
+    <dl class="w-meta">
+        <dt>البريد الإلكتروني</dt>
+        <dd dir="ltr" style="text-align:right">@profile.Email</dd>
+        <dt>نوع الحساب</dt>
+        <dd>@SiteRoutes.RoleLabel(profile.RoleName)</dd>
+        @if (profile.RoleName == "agent" && profile.BrokerProfile?.Company is { } office)
+        {
+            <dt>المكتب التابع له</dt>
+            <dd>@office.Name</dd>
+        }
+        <dt>التوثيق</dt>
+        <dd>@(profile.IsVerified ? "موثّق" : "غير موثّق")</dd>
+    </dl>
+
+    <form class="w-form" asp-controller="Account" asp-action="Profile" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="w-form-error" role="alert"></div>
+
+        <div class="w-field">
+            <label for="avatar">الصورة الشخصية</label>
+            @if (!string.IsNullOrEmpty(profile.AvatarUrl))
+            {
+                <img class="w-avatar-large" src="@profile.AvatarUrl" alt="صورتك الحالية" width="96" height="96" />
+            }
+            <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" />
+            <small class="w-form-help">JPG أو PNG أو WEBP، بحد أقصى 2 ميجابايت.</small>
+            @Html.ValidationMessage("avatar", new { @class = "w-form-error" })
+            @if (!string.IsNullOrEmpty(profile.AvatarUrl))
+            {
+                <label class="w-check"><input type="checkbox" name="removeAvatar" value="true" />مسح الصورة الحالية</label>
+            }
+        </div>
+
+        <div class="w-field">
+            <label for="Form_FullName">الاسم بالكامل</label>
+            <input asp-for="Form.FullName" maxlength="100" autocomplete="name" />
+            <span asp-validation-for="Form.FullName" class="w-form-error"></span>
+        </div>
+
+        <div class="w-field">
+            <label for="Form_Phone">رقم الموبايل</label>
+            <input asp-for="Form.Phone" type="tel" placeholder="01xxxxxxxxx" autocomplete="tel" />
+            <span asp-validation-for="Form.Phone" class="w-form-error"></span>
+        </div>
+
+        <div class="w-form-actions">
+            <button type="submit" class="w-button w-button--primary">حفظ</button>
+            <a class="w-form-link" asp-action="ChangePassword">تغيير كلمة المرور</a>
+            @if (profile.RoleName == "broker" || profile.RoleName == "agency")
+            {
+                <a class="w-form-link" asp-action="BrokerProfile">الملف المهني</a>
+            }
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

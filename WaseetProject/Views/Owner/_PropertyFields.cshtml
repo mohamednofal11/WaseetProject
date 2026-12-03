@@ -1,0 +1,102 @@
+@model OwnerPropertyViewModel
+@using System.Globalization
+@* حقول الفورم المشتركة بين الإضافة والتعديل (من غير الصور) *@
+
+<fieldset>
+    <legend>المعلومات الأساسية</legend>
+    <div class="w-field">
+        <label for="Title">عنوان الإعلان *</label>
+        <input asp-for="Title" maxlength="200" />
+        <span asp-validation-for="Title" class="w-form-error"></span>
+    </div>
+    <div class="o-grid">
+        <div class="w-field">
+            <label for="ListingType">نوع المعاملة *</label>
+            <select id="ListingType" name="ListingType">
+                <option value="@ListingType.Sale" selected="@(Model.ListingType == ListingType.Sale)">للبيع</option>
+                <option value="@ListingType.Rent" selected="@(Model.ListingType == ListingType.Rent)">للإيجار</option>
+            </select>
+        </div>
+        <div class="w-field">
+            <label for="PropertyTypeId">نوع الوحدة *</label>
+            <select asp-for="PropertyTypeId" asp-items="(SelectList)ViewBag.TypeList">
+                <option value="0">اختر نوع الوحدة</option>
+            </select>
+            <span asp-validation-for="PropertyTypeId" class="w-form-error"></span>
+        </div>
+    </div>
+    <div class="w-field">
+        <label for="Description">وصف العقار *</label>
+        <textarea asp-for="Description" rows="6" maxlength="500"></textarea>
+        <small class="w-form-help">حتى 500 حرف.</small>
+        <span asp-validation-for="Description" class="w-form-error"></span>
+    </div>
+</fieldset>
+
+<fieldset>
+    <legend>مواصفات العقار</legend>
+    <div class="o-grid">
+        <div class="w-field">
+            <label for="Price">السعر بالجنيه *</label>
+            <input asp-for="Price" type="number" min="1" step="any" value="@(Model.Price > 0 ? Model.Price.ToString(CultureInfo.InvariantCulture) : "")" />
+            <span asp-validation-for="Price" class="w-form-error"></span>
+        </div>
+        <div class="w-field">
+            <label for="SizeM2">المساحة بالمتر المربع *</label>
+            <input asp-for="SizeM2" type="number" min="0.01" step="any" value="@(Model.SizeM2 > 0 ? Model.SizeM2.ToString(CultureInfo.InvariantCulture) : "")" />
+            <span asp-validation-for="SizeM2" class="w-form-error"></span>
+        </div>
+        <div class="w-field">
+            <label for="RentPeriod">فترة الإيجار (للإيجار فقط)</label>
+            <select id="RentPeriod" name="RentPeriod">
+                <option value="">—</option>
+                <option value="@RentPeriod.Daily" selected="@(Model.RentPeriod == RentPeriod.Daily)">يومي</option>
+                <option value="@RentPeriod.Monthly" selected="@(Model.RentPeriod == RentPeriod.Monthly)">شهري</option>
+                <option value="@RentPeriod.Yearly" selected="@(Model.RentPeriod == RentPeriod.Yearly)">سنوي</option>
+            </select>
+            <span asp-validation-for="RentPeriod" class="w-form-error"></span>
+        </div>
+        <div class="w-field">
+            <label for="Bedrooms">غرف النوم</label>
+            <input asp-for="Bedrooms" min="0" max="200" step="1" />
+            <span asp-validation-for="Bedrooms" class="w-form-error"></span>
+        </div>
+        <div class="w-field">
+            <label for="Bathrooms">الحمامات</label>
+            <input asp-for="Bathrooms" min="0" max="200" step="1" />
+            <span asp-validation-for="Bathrooms" class="w-form-error"></span>
+        </div>
+        <div class="w-field">
+            <label for="Floor">الدور</label>
+            <input asp-for="Floor" min="0" max="200" step="1" />
+            <span asp-validation-for="Floor" class="w-form-error"></span>
+        </div>
+        <div class="w-field">
+            <label for="FinishingType">مستوى التشطيب</label>
+            <select id="FinishingType" name="FinishingType">
+                <option value="">—</option>
+                <option value="@FinishingType.Unfinished" selected="@(Model.FinishingType == FinishingType.Unfinished)">بدون تشطيب</option>
+                <option value="@FinishingType.SemiFinished" selected="@(Model.FinishingType == FinishingType.SemiFinished)">نصف تشطيب</option>
+                <option value="@FinishingType.FullyFinished" selected="@(Model.FinishingType == FinishingType.FullyFinished)">لوكس</option>
+                <option value="@FinishingType.Luxury" selected="@(Model.FinishingType == FinishingType.Luxury)">سوبر لوكس</option>
+            </select>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset>
+    <legend>موقع العقار</legend>
+    <div class="o-grid">
+        <div class="w-field">
+            <label>المدينة</label>
+            <input value="مدينة السادات، المنوفية" disabled />
+        </div>
+        <div class="w-field">
+            <label for="AreaId">الحي أو المنطقة *</label>
+            <select asp-for="AreaId" asp-items="(SelectList)ViewBag.AreaList">
+                <option value="0">اختر الحي</option>
+            </select>
+            <span asp-validation-for="AreaId" class="w-form-error"></span>
+        </div>
+    </div>
+</fieldset>
