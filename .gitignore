@@ -6,3 +6,6 @@ obj/
 
 # صور المستخدمين المرفوعة
 WaseetProject/wwwroot/uploads/
+
+.idea/
+.vs/
