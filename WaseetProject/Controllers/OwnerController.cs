@@ -7,6 +7,7 @@ using WaseetProject.BLL.ViewModels.OwnerViewModel;
 using WaseetProject.DAL.Entities.Enums;
 using WaseetProject.Models;
 using WaseetProject.Security;
+using WaseetProject.Storage;
 
 namespace WaseetProject.Controllers
 {
@@ -84,14 +85,14 @@ namespace WaseetProject.Controllers
             }
 
             var urls = await SaveImagesAsync(files);
-            // الموظف بيضيف باسم المكتب (PublisherId) والعقار بيتسند له تلقائي
+           
             await ownerService.CreateAsync(scope.PublisherId, model, urls, scope.IsEmployee ? CurrentUserId : null);
 
             TempData["Success"] = "تم إرسال الإعلان للمراجعة. هيتنشر بعد موافقة الإدارة.";
             return RedirectToAction(nameof(Index));
         }
 
-        // تعديل
+       
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
@@ -134,7 +135,7 @@ namespace WaseetProject.Controllers
             removedImageIds ??= new List<int>();
             var files = NonEmpty(newImages);
 
-            // الصور اللي هتفضل بعد المسح
+           
             var keptCount = property.propertyImages.Count(i => !removedImageIds.Contains(i.Id));
             await ValidateFormAsync(model, files, keptCount);
 
@@ -145,7 +146,7 @@ namespace WaseetProject.Controllers
                 return View(model);
             }
 
-            // نحتفظ بروابط الصور اللي هتتمسح قبل ما الـ Service يمسحها من الداتابيز
+           
             var removedUrls = property.propertyImages
                 .Where(i => removedImageIds.Contains(i.Id))
                 .Select(i => i.Url)
@@ -183,9 +184,7 @@ namespace WaseetProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // مساعدات
-
-        // القوائم المنسدلة (نوع الوحدة والمنطقة)
+       
         private async Task FillListsAsync()
         {
             ViewBag.TypeList = new SelectList(await ownerService.GetPropertyTypesAsync(), "Id", "Name");
@@ -205,7 +204,7 @@ namespace WaseetProject.Controllers
                 .ToList();
         }
 
-        // تحقق إضافي على اللي الـ DataAnnotations مش بتغطيه
+       
         private async Task ValidateFormAsync(OwnerPropertyViewModel model, List<IFormFile> files, int keptImagesCount)
         {
             if (model.ListingType == ListingType.Rent && model.RentPeriod == null)
@@ -217,26 +216,35 @@ namespace WaseetProject.Controllers
             if (model.AreaId > 0 && !await ownerService.AreaExistsAsync(model.AreaId))
                 ModelState.AddModelError(nameof(model.AreaId), "المنطقة غير متاحة");
 
+            if (keptImagesCount + files.Count == 0)
+                ModelState.AddModelError("newImages", "لازم ترفع صورة واحدة على الأقل للعقار.");
+
             if (keptImagesCount + files.Count > MaxImages)
                 ModelState.AddModelError("newImages", $"الحد الأقصى {MaxImages} صور للإعلان.");
 
             foreach (var file in files)
             {
-                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-                if (!AllowedExtensions.Contains(extension))
-                {
-                    ModelState.AddModelError("newImages", "الصور المسموحة: JPG أو PNG أو WEBP فقط.");
-                    break;
-                }
                 if (file.Length > MaxImageSize)
                 {
                     ModelState.AddModelError("newImages", "حجم الصورة يجب ألا يزيد عن 5 ميجابايت.");
                     break;
                 }
+
+                // نوع الصورة بيتحدد من محتوى الملف (أول بايتات) مش من اسمه
+                var header = new byte[12];
+                int read;
+                await using (var probe = file.OpenReadStream())
+                    read = await probe.ReadAsync(header.AsMemory(0, header.Length));
+
+                if (read < header.Length || ImageFiles.DetectExtension(header) is null)
+                {
+                    ModelState.AddModelError("newImages", "الصور المسموحة: JPG أو PNG أو WEBP فقط (والملف لازم يكون صورة فعلًا).");
+                    break;
+                }
             }
         }
 
-        // بيحفظ الصور في wwwroot/uploads/properties وبيرجّع روابطها
+        
         private async Task<List<string>> SaveImagesAsync(List<IFormFile> files)
         {
             var urls = new List<string>();
@@ -247,7 +255,11 @@ namespace WaseetProject.Controllers
 
             foreach (var file in files)
             {
-                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+               
+                var header = new byte[12];
+                await using (var probe = file.OpenReadStream())
+                    await probe.ReadAsync(header.AsMemory(0, header.Length));
+                var extension = ImageFiles.DetectExtension(header) ?? ".jpg";
                 var fileName = $"{CurrentUserId}-{Guid.NewGuid():N}{extension}";
 
                 using (var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create))

@@ -44,7 +44,7 @@
 
         <div class="w-field">
             <label for="newImages">إضافة صور جديدة</label>
-            <input id="newImages" type="file" name="newImages" multiple accept="image/jpeg,image/png,image/webp" />
+            <input id="newImages" type="file" name="newImages" multiple accept="image/jpeg,image/png,image/webp" data-image-check data-max-mb="5" data-max-files="6" />
             <small class="w-form-help">JPG أو PNG أو WEBP · كل صورة حتى 5 ميجابايت · الحد الأقصى 6 صور للإعلان.</small>
             @Html.ValidationMessage("newImages", new { @class = "w-form-error" })
         </div>
@@ -63,4 +63,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_ImageInputCheck" />
 }

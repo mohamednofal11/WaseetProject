@@ -1,10 +1,6 @@
 namespace WaseetProject.DAL.Entities.Enums
 {
-    // صلاحيات موظف المكتب (بتتخزن كرقم واحد في BrokerProfiles.Permissions)
-    // View   : يشوف العقارات المسندة له
-    // Add    : يضيف عقار جديد باسم المكتب (بيتسند له تلقائي)
-    // Edit   : يعدّل العقارات المسندة له
-    // Manage : إدارة كاملة لعقارات المكتب كلها (عرض / إضافة / تعديل / حذف)، من غير إدارة الموظفين وبيانات المكتب
+   
     [Flags]
     public enum EmployeePermissions
     {
@@ -20,7 +16,7 @@ namespace WaseetProject.DAL.Entities.Enums
         public const EmployeePermissions All =
             EmployeePermissions.View | EmployeePermissions.Add | EmployeePermissions.Edit | EmployeePermissions.Manage;
 
-        // Manage بيشمل كل حاجة، وأي إضافة/تعديل لازم يكون معاه عرض. None معناها مفيش وصول.
+  
         public static EmployeePermissions Normalize(this EmployeePermissions p)
         {
             if ((p & EmployeePermissions.Manage) != 0) return All;

@@ -21,7 +21,7 @@ namespace WaseetProject.BLL.Services.Classes
             hasher = _hasher;
         }
 
-        // المكتب اللي بيشتغل عليه حساب المكتب الحالي
+        
 
         private sealed record Office(User Owner, Company Company);
 
@@ -42,7 +42,7 @@ namespace WaseetProject.BLL.Services.Classes
             return ServiceResult<Office>.Ok(new Office(user, company));
         }
 
-        // ملفات موظفي المكتب ده بس (أي موظف من مكتب تاني مبيظهرش ولا ينفع يتعدّل)
+        
         private IQueryable<BrokerProfile> EmployeeProfiles(int companyId)
         {
             return context.BrokerProfiles
@@ -51,7 +51,7 @@ namespace WaseetProject.BLL.Services.Classes
 
         private static ServiceResult<T> Forward<T>(ServiceResult failed) => ServiceResult<T>.Fail(failed.Kind, failed.Error!);
 
-        // بيشيل إسناد الموظف من كل عقاراته (بيرجعوا للمكتب)
+        
         private async Task UnassignAllAsync(int agentUserId, CancellationToken ct)
         {
             var current = await context.PropertyAssignments
@@ -61,7 +61,7 @@ namespace WaseetProject.BLL.Services.Classes
                 assignment.EndedAt = DateTime.Now;
         }
 
-        // القائمة
+       
 
         public async Task<ServiceResult<EmployeesPageViewModel>> GetEmployeesAsync(int agencyUserId, string? search, CancellationToken ct = default)
         {
@@ -92,7 +92,7 @@ namespace WaseetProject.BLL.Services.Classes
             return ServiceResult<EmployeesPageViewModel>.Ok(new EmployeesPageViewModel { Search = term, Items = items });
         }
 
-        // الدعوة
+       
 
         public async Task<ServiceResult> InviteAsync(int agencyUserId, InviteEmployeeViewModel model, CancellationToken ct = default)
         {
@@ -134,7 +134,7 @@ namespace WaseetProject.BLL.Services.Classes
             }
             catch (DbUpdateException)
             {
-                // نفس البريد اتسجّل في نفس اللحظة: الـ unique index على Users.Email هو اللي مسك التاني.
+               
                 context.Entry(user).State = EntityState.Detached;
                 if (await context.Users.AnyAsync(u => u.Email == email, ct))
                     return ServiceResult.Fail(ServiceErrorKind.Conflict, duplicate);
@@ -144,7 +144,7 @@ namespace WaseetProject.BLL.Services.Classes
             return ServiceResult.Ok();
         }
 
-        // الصلاحيات
+        
 
         public async Task<ServiceResult<EditEmployeePermissionsViewModel>> GetPermissionsAsync(int agencyUserId, int employeeId, CancellationToken ct = default)
         {
@@ -179,7 +179,7 @@ namespace WaseetProject.BLL.Services.Classes
 
             profile.Permissions = model.ToPermissions();
 
-            // من غير أي صلاحية مفيش وصول للعقارات، فالإسنادات بترجع للمكتب
+       
             if (profile.Permissions == EmployeePermissions.None)
                 await UnassignAllAsync(profile.UserId, ct);
 
@@ -187,7 +187,7 @@ namespace WaseetProject.BLL.Services.Classes
             return ServiceResult.Ok();
         }
 
-        // الإيقاف والتفعيل
+       
 
         public async Task<ServiceResult> SetActiveAsync(int agencyUserId, int employeeId, bool active, CancellationToken ct = default)
         {
@@ -199,7 +199,7 @@ namespace WaseetProject.BLL.Services.Classes
             if (profile is null)
                 return ServiceResult.Fail(ServiceErrorKind.NotFound, "الموظف غير موجود في مكتبك.");
 
-            // تكرار نفس الحالة مش خطأ
+         
             if (profile.IsMembershipActive != active)
             {
                 profile.IsMembershipActive = active;
@@ -210,7 +210,7 @@ namespace WaseetProject.BLL.Services.Classes
             return ServiceResult.Ok();
         }
 
-        // إسناد العقارات
+        
 
         public async Task<ServiceResult<OfficeAssignmentsViewModel>> GetAssignmentsAsync(int agencyUserId, int? employeeId, bool onlyUnassigned, CancellationToken ct = default)
         {
@@ -218,7 +218,7 @@ namespace WaseetProject.BLL.Services.Classes
             if (!found.Succeeded) return Forward<OfficeAssignmentsViewModel>(found);
             var office = found.Value!;
 
-            // عقارات المكتب = اللي UserId بتاعها هو حساب المكتب (الموظف لما بيضيف عقار بيتسجّل باسم المكتب)
+            
             var query = context.Properties.AsNoTracking().Where(p => p.UserId == office.Owner.Id);
             if (onlyUnassigned)
             {
@@ -245,7 +245,7 @@ namespace WaseetProject.BLL.Services.Classes
                 })
                 .ToListAsync(ct);
 
-            // الإسناد بس لموظف نشط وعنده صلاحيات
+          
             var employees = await EmployeeProfiles(office.Company.Id).AsNoTracking()
                 .Where(b => b.IsMembershipActive && b.User.IsActive && b.Permissions != EmployeePermissions.None)
                 .OrderBy(b => b.User.FullName)
@@ -267,7 +267,7 @@ namespace WaseetProject.BLL.Services.Classes
             if (!found.Succeeded) return found;
             var office = found.Value!;
 
-            // العقار لازم يكون من عقارات المكتب
+          
             var property = await context.Properties
                 .FirstOrDefaultAsync(p => p.Id == propertyId && p.UserId == office.Owner.Id, ct);
             if (property is null)
@@ -288,10 +288,10 @@ namespace WaseetProject.BLL.Services.Classes
             var current = await context.PropertyAssignments
                 .FirstOrDefaultAsync(a => a.PropertyId == property.Id && a.EndedAt == null, ct);
 
-            // نفس الحالة: مفيش حاجة تتغير (مش خطأ)
+          
             if (current?.AgentUserId == employeeId) return ServiceResult.Ok();
 
-            // الإسناد الجديد بعد قفل القديم على مرحلتين جوه transaction، عشان الـ unique index المفلتر (تكليف حالي واحد) ميتعارضش
+           
             await using var tx = await context.Database.BeginTransactionAsync(ct);
             if (current is not null)
             {

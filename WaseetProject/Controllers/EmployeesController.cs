@@ -8,7 +8,7 @@ using WaseetProject.Security;
 
 namespace WaseetProject.Controllers
 {
-    // موظفو المكتب: القائمة / دعوة موظف / الصلاحيات / الإيقاف والتفعيل / إسناد العقارات (حساب المكتب بس)
+    
     [Authorize(Policy = Policies.AgencyOnly)]
     public class EmployeesController : BaseController
     {
@@ -19,7 +19,7 @@ namespace WaseetProject.Controllers
             employees = _employees;
         }
 
-        // القائمة
+       
 
         [HttpGet]
         public async Task<IActionResult> Index(string? search, CancellationToken ct)
@@ -29,7 +29,7 @@ namespace WaseetProject.Controllers
             return View(result.Value);
         }
 
-        // دعوة موظف (من غير بريد: بنعمل الحساب بكلمة مرور مؤقتة)
+       
 
         [HttpGet]
         public IActionResult Create() => View(new InviteEmployeeViewModel());
@@ -47,7 +47,7 @@ namespace WaseetProject.Controllers
                 if (result.Kind != ServiceErrorKind.Conflict && result.Kind != ServiceErrorKind.Validation)
                     return FailureResult(result);
 
-                // البريد المكرر يظهر تحت حقل البريد، وباقي الأخطاء في الأعلى
+               
                 ModelState.AddServiceError(result, result.Kind == ServiceErrorKind.Conflict ? nameof(InviteEmployeeViewModel.Email) : "");
                 return View(model);
             }
@@ -56,7 +56,7 @@ namespace WaseetProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // الصلاحيات
+        
 
         [HttpGet]
         public async Task<IActionResult> Permissions(int id, CancellationToken ct)
@@ -76,7 +76,7 @@ namespace WaseetProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // الإيقاف والتفعيل (عضوية الموظف في المكتب)
+       
 
         [HttpPost]
         public async Task<IActionResult> SetActive(int id, bool active, CancellationToken ct)
@@ -88,7 +88,7 @@ namespace WaseetProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // إسناد العقارات وإعادة الإسناد
+       
 
         [HttpGet]
         public async Task<IActionResult> Assignments(int? employeeId, bool unassigned, CancellationToken ct)
@@ -98,7 +98,7 @@ namespace WaseetProject.Controllers
             return View(result.Value);
         }
 
-        // employeeId فاضي = رجّع العقار للمكتب. filterEmployeeId / filterUnassigned بس عشان نرجع لنفس الفلتر بعد الحفظ.
+       
         [HttpPost]
         public async Task<IActionResult> Assign(int propertyId, int? employeeId, int? filterEmployeeId, bool filterUnassigned, CancellationToken ct)
         {
@@ -120,9 +120,7 @@ namespace WaseetProject.Controllers
             return RedirectToAction(nameof(Assignments), new { employeeId = filterEmployeeId, unassigned = filterUnassigned });
         }
 
-        // helpers
-
-        // المكتب لسه ماعملش بياناته: نوديه لصفحة بيانات المكتب مع رسالة
+       
         private IActionResult? OfficeRequired(ServiceResult result)
         {
             if (result.Succeeded || result.Error != EmployeeErrors.OfficeRequired) return null;
@@ -131,7 +129,7 @@ namespace WaseetProject.Controllers
             return RedirectToAction("Edit", "Company");
         }
 
-        // موظف مش موجود (أو من مكتب تاني): صفحة 404 ودودة، وغير كده الرد المناسب
+       
         private IActionResult MissingOrFail(ServiceResult result)
         {
             return result.Kind == ServiceErrorKind.NotFound

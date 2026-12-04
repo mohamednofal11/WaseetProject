@@ -30,7 +30,7 @@ namespace WaseetProject.BLL.Services.Classes
             if (user is null || !user.IsActive)
                 return ServiceResult<PropertyScope>.Fail(ServiceErrorKind.Forbidden, "الحساب غير متاح.");
 
-            // الناشر العادي: زي ما كان الوضع قبل الموظفين (عقاراته هو وكل الصلاحيات)
+       
             if (user.Role.Name != RoleNames.Agent)
             {
                 if (!RoleNames.CanPublish.Contains(user.Role.Name))
@@ -54,7 +54,6 @@ namespace WaseetProject.BLL.Services.Classes
             if (permissions == EmployeePermissions.None)
                 return ServiceResult<PropertyScope>.Fail(ServiceErrorKind.Forbidden, "لم يمنحك المكتب أي صلاحيات بعد.");
 
-            // صاحب المكتب: حساب المكتب النشط المربوط بنفس الـ Company
             var ownerId = await context.BrokerProfiles
                 .Where(b => b.CompanyId == profile.CompanyId && b.User.Role.Name == RoleNames.Agency && b.User.IsActive)
                 .Select(b => (int?)b.UserId)
@@ -66,7 +65,7 @@ namespace WaseetProject.BLL.Services.Classes
             return ServiceResult<PropertyScope>.Ok(new PropertyScope
             {
                 PublisherId = ownerId.Value,
-                // Manage بيشوف كل عقارات المكتب، غيره بيشوف المسند له بس
+               
                 AssignedAgentId = manage ? null : user.Id,
                 IsEmployee = true,
                 OfficeName = profile.Company?.Name,

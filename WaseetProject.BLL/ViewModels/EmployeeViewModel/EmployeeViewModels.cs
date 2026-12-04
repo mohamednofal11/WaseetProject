@@ -3,9 +3,9 @@ using WaseetProject.DAL.Entities.Enums;
 
 namespace WaseetProject.BLL.ViewModels.EmployeeViewModel
 {
-    // الاسم مش EmployeeViewModel عشان اسم الكلاس لو طابق اسم الـ namespace بيعمل تعارض في الكومبايلر
+   
 
-    // أربع خانات اختيار بتتحوّل لـ EmployeePermissions (والـ Normalize بيطبّق القواعد: Manage بيشمل الكل، والإضافة/التعديل معاهم عرض)
+    
     public class EmployeePermissionsInput
     {
         public bool CanView { get; set; } = true;
@@ -33,7 +33,7 @@ namespace WaseetProject.BLL.ViewModels.EmployeeViewModel
         }
     }
 
-    // دعوة موظف: لسه من غير بريد، المكتب بيدّي الموظف كلمة مرور مؤقتة والموظف يغيّرها بعد الدخول
+   
     public class InviteEmployeeViewModel : EmployeePermissionsInput
     {
         [Required(ErrorMessage = "اسم الموظف مطلوب")]
@@ -60,7 +60,7 @@ namespace WaseetProject.BLL.ViewModels.EmployeeViewModel
         [Range(1, int.MaxValue)]
         public int EmployeeId { get; set; }
 
-        // للعرض بس (بيتملوا من الـ Service)
+       
         public string? FullName { get; set; }
         public string? Email { get; set; }
     }
@@ -72,10 +72,10 @@ namespace WaseetProject.BLL.ViewModels.EmployeeViewModel
         public string Email { get; set; } = null!;
         public string? Phone { get; set; }
 
-        // حساب الموظف نفسه (الإدارة بتوقفه)
+        
         public bool IsAccountActive { get; set; }
 
-        // عضويته في المكتب (المكتب بيوقفها)
+        
         public bool IsMembershipActive { get; set; }
 
         public EmployeePermissions Permissions { get; set; }
@@ -106,10 +106,10 @@ namespace WaseetProject.BLL.ViewModels.EmployeeViewModel
         public string? AssignedAgentName { get; set; }
     }
 
-    // صفحة إسناد العقارات: عقارات المكتب + الموظفين اللي ينفع الإسناد لهم
+   
     public class OfficeAssignmentsViewModel
     {
-        // فلتر: موظف معيّن، أو العقارات اللي من غير موظف
+        
         public int? FilterEmployeeId { get; set; }
         public bool OnlyUnassigned { get; set; }
 

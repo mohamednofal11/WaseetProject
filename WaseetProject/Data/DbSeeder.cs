@@ -65,22 +65,94 @@ namespace WaseetProject.Data
                     new PropertyType { Name = "أرض", CategoryId = categories["أراضي"], ImageUrl = "https://images.unsplash.com/photo-1780303009859-c08cdf9c4f4c?auto=format&fit=crop&w=1200&q=85" });
                 await db.SaveChangesAsync(ct);
             }
-
             if (!await db.Areas.AnyAsync(ct))
             {
                 db.Areas.AddRange(
-                    new Area { Name = "الحي المتميز", IsActive = true },
-                    new Area { Name = "المنطقة الأولى", IsActive = true },
-                    new Area { Name = "المنطقة الثانية", IsActive = true },
-                    new Area { Name = "المنطقة الثالثة", IsActive = true });
+            new Area { Name = "الحي المتميز", IsActive = true },
+            new Area { Name = "المنطقة الأولى", IsActive = true },
+            new Area { Name = "المنطقة الثانية", IsActive = true },
+            new Area { Name = "المنطقة الثالثة", IsActive = true },
+            new Area { Name = "المنطقة الرابعة", IsActive = true },
+            new Area { Name = "المنطقة الخامسة", IsActive = true },
+            new Area { Name = "المنطقة السادسة", IsActive = true },
+            new Area { Name = "المنطقة السابعة", IsActive = true },
+            new Area { Name = "المنطقة الثامنة", IsActive = true },
+            new Area { Name = "المنطقة التاسعة", IsActive = true },
+            new Area { Name = "المنطقة العاشرة", IsActive = true },
+            new Area { Name = "المنطقة الحادية عشرة", IsActive = true },
+            new Area { Name = "المنطقة الثانية عشرة", IsActive = true },
+            new Area { Name = "المنطقة الثالثة عشرة", IsActive = true },
+            new Area { Name = "المنطقة الرابعة عشرة", IsActive = true },
+            new Area { Name = "المنطقة الخامسة عشرة", IsActive = true },
+            new Area { Name = "المنطقة السادسة عشرة", IsActive = true },
+            new Area { Name = "المنطقة السابعة عشرة", IsActive = true },
+            new Area { Name = "المنطقة الثامنة عشرة", IsActive = true },
+            new Area { Name = "المنطقة التاسعة عشرة", IsActive = true },
+            new Area { Name = "المنطقة العشرون", IsActive = true },
+            new Area { Name = "المنطقة الحادية والعشرون", IsActive = true },
+            new Area { Name = "المنطقة الثانية والعشرون", IsActive = true },
+            new Area { Name = "المنطقة الثالثة والعشرون", IsActive = true },
+            new Area { Name = "المنطقة الرابعة والعشرون", IsActive = true },
+            new Area { Name = "المنطقة الخامسة والعشرون", IsActive = true },
+            new Area { Name = "المنطقة السادسة والعشرون", IsActive = true },
+            new Area { Name = "المنطقة السابعة والعشرون", IsActive = true },
+            new Area { Name = "المنطقة الثامنة والعشرون", IsActive = true },
+            new Area { Name = "المنطقة التاسعة والعشرون", IsActive = true },
+            new Area { Name = "المنطقة الثلاثون", IsActive = true },
+            new Area { Name = "المنطقة الحادية والثلاثون", IsActive = true },
+            new Area { Name = "المنطقة الثانية والثلاثون", IsActive = true },
+            new Area { Name = "المنطقة الثالثة والثلاثون", IsActive = true },
+            new Area { Name = "المنطقة الرابعة والثلاثون", IsActive = true },
+            new Area { Name = "المنطقة الخامسة والثلاثون", IsActive = true },
+            new Area { Name = "المنطقة السادسة والثلاثون", IsActive = true },
+            new Area { Name = "الفردوس مجاورة 1", IsActive = true },
+            new Area { Name = "الفردوس مجاورة 2", IsActive = true },
+            new Area { Name = "الفردوس مجاورة 3", IsActive = true },
+            new Area { Name = "الفردوس مجاورة 4", IsActive = true },
+            new Area { Name = "الفردوس مجاورة 5", IsActive = true },
+            new Area { Name = "الكوثر مجاورة 1", IsActive = true },
+            new Area { Name = "الكوثر مجاورة 2", IsActive = true },
+            new Area { Name = "الكوثر مجاورة 3", IsActive = true },
+            new Area { Name = "الكوثر مجاورة 4", IsActive = true },
+            new Area { Name = "الكوثر مجاورة 5", IsActive = true },
+            new Area { Name = "الكوثر مجاورة 6", IsActive = true },
+            new Area { Name = "النخيل مجاورة 1", IsActive = true },
+            new Area { Name = "النخيل مجاورة 2", IsActive = true },
+            new Area { Name = "النخيل مجاورة 3", IsActive = true },
+            new Area { Name = "النخيل مجاورة 4", IsActive = true },
+            new Area { Name = "النخيل مجاورة 5", IsActive = true },
+            new Area { Name = "النخيل مجاورة 6", IsActive = true },
+            new Area { Name = "الزيتون مجاورة 1", IsActive = true },
+            new Area { Name = "الزيتون مجاورة 2", IsActive = true },
+            new Area { Name = "الزيتون مجاورة 3", IsActive = true },
+            new Area { Name = "الزيتون مجاورة 4", IsActive = true },
+            new Area { Name = "الزيتون مجاورة 5", IsActive = true },
+            new Area { Name = "الزيتون مجاورة 6", IsActive = true },
+            new Area { Name = "النرجس مجاورة 1", IsActive = true },
+            new Area { Name = "النرجس مجاورة 2", IsActive = true },
+            new Area { Name = "النرجس مجاورة 3", IsActive = true },
+            new Area { Name = "النرجس مجاورة 4", IsActive = true },
+            new Area { Name = "النرجس مجاورة 5", IsActive = true },
+            new Area { Name = "النرجس مجاورة 6", IsActive = true },
+            new Area { Name = "النرجس مجاورة 7", IsActive = true },
+            new Area { Name = "الصناعية الأولى", IsActive = true },
+            new Area { Name = "الصناعية الثانية", IsActive = true },
+            new Area { Name = "الصناعية الثالثة", IsActive = true },
+            new Area { Name = "الصناعية الرابعة", IsActive = true },
+            new Area { Name = "الصناعية الخامسة", IsActive = true },
+            new Area { Name = "الصناعية السادسة", IsActive = true },
+            new Area { Name = "الصناعية السابعة", IsActive = true },
+            new Area { Name = "الصناعية الثامنة", IsActive = true },
+            new Area { Name = "الأكثر تميز", IsActive = true },
+            new Area { Name = "الروضة", IsActive = true },
+            new Area { Name = "المطورين", IsActive = true },
+            new Area { Name = "الريحان", IsActive = true });
                 await db.SaveChangesAsync(ct);
             }
+            
         }
 
-        // تنضيف الديمو القديم
-
-        // بيمسح حسابات الديمو القديمة + إعلاناتها وصورها ومفضلتها ورسائلها
-        // بيمسح بس الحسابات اللي بريدها في LegacyDemoEmails فأي مستخدم حقيقي مبيتأثرش
+        
         private static async Task PurgeLegacyDemoDataAsync(WaseetDbContext db, ILogger log, CancellationToken ct)
         {
             var demoUserIds = await db.Users
@@ -107,10 +179,7 @@ namespace WaseetProject.Data
             log.LogWarning("تم مسح بيانات الديمو القديمة: {Users} حساب، {Properties} عقار.", demoUserIds.Count, demoPropertyIds.Count);
         }
 
-        // أول مشرف حقيقي
-
-        // لو مفيش أي مشرف في الداتابيز وفيه Admin:Email و Admin:Password في الإعدادات بيتعمل حساب
-        // الباسورد من user-secrets أو متغيّر بيئة (Admin__Password) مش من appsettings.json
+       
         private static async Task BootstrapAdminAsync(IServiceProvider services, WaseetDbContext db, ILogger log, CancellationToken ct)
         {
             var config = services.GetRequiredService<IConfiguration>();

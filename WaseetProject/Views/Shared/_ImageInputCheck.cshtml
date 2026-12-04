@@ -1,0 +1,35 @@
+﻿
+<script>
+(function () {
+    var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+
+    document.querySelectorAll('input[type=file][data-image-check]').forEach(function (input) {
+        var maxBytes = parseFloat(input.dataset.maxMb || '5') * 1024 * 1024;
+        var maxFiles = parseInt(input.dataset.maxFiles || '0', 10);
+
+        var msg = document.createElement('span');
+        msg.className = 'w-form-error';
+        msg.setAttribute('role', 'alert');
+        input.insertAdjacentElement('afterend', msg);
+
+        input.addEventListener('change', function () {
+            var files = Array.prototype.slice.call(input.files || []);
+            var error = '';
+
+            if (maxFiles && files.length > maxFiles) {
+                error = 'الحد الأقصى ' + maxFiles + ' صور.';
+            }
+            for (var i = 0; !error && i < files.length; i++) {
+                if (allowed.indexOf(files[i].type) === -1) {
+                    error = 'الملف "' + files[i].name + '" مش صورة مدعومة. المسموح JPG أو PNG أو WEBP.';
+                } else if (files[i].size > maxBytes) {
+                    error = 'الصورة "' + files[i].name + '" أكبر من ' + (maxBytes / 1024 / 1024) + ' ميجابايت.';
+                }
+            }
+
+            msg.textContent = error;
+            if (error) input.value = '';   
+        });
+    });
+})();
+</script>

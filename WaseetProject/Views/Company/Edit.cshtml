@@ -34,7 +34,7 @@
             {
                 <img class="w-avatar-large" src="@company!.LogoUrl" alt="لوجو المكتب الحالي" width="96" height="96" />
             }
-            <input type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/webp" />
+            <input type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/webp" data-image-check data-max-mb="2" />
             <small class="w-form-help">JPG أو PNG أو WEBP، بحد أقصى 2 ميجابايت.</small>
             @Html.ValidationMessage("logo", new { @class = "w-form-error" })
             @if (!string.IsNullOrEmpty(company?.LogoUrl))
@@ -70,4 +70,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_ImageInputCheck" />
 }

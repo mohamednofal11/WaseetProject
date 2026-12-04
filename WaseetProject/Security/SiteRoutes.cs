@@ -111,7 +111,7 @@ namespace WaseetProject.Security
             return items;
         }
 
-        // قايمة سايدبار الأدمن (_AdminLayout)
+     
         public static IReadOnlyList<NavItem> AdminMenu() => new NavItem[]
         {
             new("profile", "حسابي", "account-user", Profile),

@@ -9,7 +9,7 @@ using WaseetProject.Storage;
 
 namespace WaseetProject.Controllers
 {
-    // بيانات المكتب ولوجو المكتب (حساب المكتب بس)
+   
     [Authorize(Policy = Policies.AgencyOnly)]
     public class CompanyController : BaseController
     {
@@ -29,7 +29,7 @@ namespace WaseetProject.Controllers
         public async Task<IActionResult> Edit(CancellationToken ct)
         {
             var current = await companies.GetMyCompanyAsync(CurrentUserId, ct);
-            // NotFound = لسه ماعملش بيانات المكتب، فبنفتح الفورم فاضي
+           
             if (!current.Succeeded && current.Kind != ServiceErrorKind.NotFound) return FailureResult(current);
 
             var company = current.Value;
@@ -47,7 +47,7 @@ namespace WaseetProject.Controllers
             ViewData["Company"] = current.Value;
             var oldLogo = current.Value?.LogoUrl;
 
-            // رابط اللوجو مبيجيش من الفورم أبداً (ده كان بيسمح بحط أي رابط خارجي): اللوجو إما الحالي، أو اللي اترفع، أو اتمسح.
+           
             ModelState.Remove(nameof(EditCompanyViewModel.LogoUrl));
             model.LogoUrl = oldLogo;
 
