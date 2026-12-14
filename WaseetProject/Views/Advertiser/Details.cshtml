@@ -1,0 +1,61 @@
+@model AdvertiserProfileViewModel
+@using WaseetProject.BLL.ViewModels.UserViewModel
+@{
+    ViewData["Title"] = "ملف المعلن: " + Model.FullName;
+    ViewData["NavKey"] = "listings";
+    ViewData["MainClass"] = "d-profile-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/details.css" asp-append-version="true" />
+}
+
+<div class="w-container">
+    <nav class="w-breadcrumbs" aria-label="مسار التنقل">
+        <a href="@Url.Content("~/")">الرئيسية</a><w-icon name="public-arrow" /><span>ملف المعلن</span>
+    </nav>
+
+    <section class="d-profile-hero">
+        <div class="d-profile-main">
+            <span class="d-profile-avatar" style="overflow:hidden">
+                @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                {
+                    <img src="@Model.LogoUrl" alt="@Model.FullName" style="inline-size:100%;block-size:100%;object-fit:cover" />
+                }
+                else
+                {
+                    @(Model.FullName.Length > 0 ? Model.FullName[..1] : "؟")
+                }
+            </span>
+            <div>
+                <span class="d-profile-type">@SiteRoutes.RoleLabel(Model.RoleName)</span>
+                <h1>@Model.FullName</h1>
+                @if (Model.IsVerified)
+                {
+                    <span class="d-verified">موثّق</span>
+                }
+                <p><w-icon name="public-location" />مدينة السادات، المنوفية، مصر</p>
+
+            </div>
+        </div>
+        <div class="d-profile-about">
+            <h3>عن المعلن</h3>
+           
+           <p>@(string.IsNullOrWhiteSpace(Model.Bio) ? "لم يضف المعلن نبذة عن نفسه." : Model.Bio)</p>
+        </div>
+    </section>
+
+    <div class="d-profile-list-head">
+        <div><h2>عقارات المعلن</h2><p class="w-muted">الإعلانات المتاحة والمنشورة حاليًا.</p></div>
+        <span class="w-badge w-badge--approved">@Model.PropertiesCount عقار</span>
+    </div>
+    <div class="w-property-grid">
+        @foreach (var property in Model.Properties)
+        {
+            <partial name="_PropertyCard" model="property" />
+        }
+        @if (Model.Properties.Count == 0)
+        {
+            <p>لا توجد عقارات منشورة لهذا المعلن حاليًا.</p>
+        }
+    </div>
+</div>

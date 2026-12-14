@@ -1,0 +1,60 @@
+@model WaseetProject.BLL.ViewModels.UserViewModel.RegisterViewModel
+@{
+    ViewData["Title"] = "إنشاء حساب";
+    Layout = "_AuthLayout";
+}
+
+<div class="a-heading">
+    <h1>ابدأ رحلتك مع وسيط</h1>
+    <p>اختار نوع الحساب المناسب.</p>
+</div>
+
+<form asp-controller="Account" asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly" class="a-error" role="alert"></div>
+
+    <fieldset class="a-roles">
+        <legend>نوع الحساب</legend>
+        <label><input type="radio" asp-for="Role" value="seeker" /><span>باحث عن عقار</span></label>
+        <label><input type="radio" asp-for="Role" value="owner" /><span>مالك عقار</span></label>
+        <label><input type="radio" asp-for="Role" value="broker" /><span>سمسار عقاري مستقل</span></label>
+        <label><input type="radio" asp-for="Role" value="agency" /><span>مكتب عقاري</span></label>
+    </fieldset>
+    <span asp-validation-for="Role" class="a-error"></span>
+    <p class="a-note">الموظفون ينضمون بدعوات المكاتب. لا يوجد تسجيل عام للمشرف.</p>
+
+    <div class="a-two">
+        <label class="a-field">
+            الاسم بالكامل
+            <input asp-for="FullName" maxlength="100" autocomplete="name" />
+            <span asp-validation-for="FullName" class="a-error"></span>
+        </label>
+        <label class="a-field">
+            رقم الموبايل
+            <input asp-for="Phone" type="tel" placeholder="01xxxxxxxxx" autocomplete="tel" />
+            <span asp-validation-for="Phone" class="a-error"></span>
+        </label>
+    </div>
+
+    <label class="a-field">
+        البريد الإلكتروني
+        <input asp-for="Email" type="email" maxlength="120" autocomplete="username" />
+        <span asp-validation-for="Email" class="a-error"></span>
+    </label>
+
+    <div class="a-two">
+        <label class="a-field">
+            كلمة المرور
+            <input asp-for="Password" maxlength="100" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="a-error"></span>
+        </label>
+        <label class="a-field">
+            تأكيد كلمة المرور
+            <input asp-for="ConfirmPassword" maxlength="100" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword" class="a-error"></span>
+        </label>
+    </div>
+
+    <button type="submit" class="w-button w-button--primary a-submit">إنشاء الحساب</button>
+</form>
+
+<p class="a-switch">عندك حساب بالفعل؟ <a asp-action="Login">تسجيل الدخول</a></p>

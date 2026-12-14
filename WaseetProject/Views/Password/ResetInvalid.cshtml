@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "اللينك غير صالح";
+    Layout = "_AuthLayout";
+}
+
+<div class="a-heading">
+    <h1>اللينك ده مش شغال</h1>
+    <p>ممكن يكون صلاحيته خلصت (ساعة واحدة)، أو اتستخدم قبل كده، أو طلبت لينك أحدث منه.</p>
+</div>
+
+<a class="w-button w-button--primary a-submit" asp-controller="Password" asp-action="Forgot">اطلب لينك جديد</a>
+
+<p class="a-switch"><a asp-controller="Account" asp-action="Login">ارجع لتسجيل الدخول</a></p>

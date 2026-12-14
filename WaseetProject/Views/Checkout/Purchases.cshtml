@@ -1,0 +1,64 @@
+@model List<WaseetProject.BLL.ViewModels.PaymentViewModel.PaymentItemViewModel>
+@using System.Globalization
+@{
+    ViewData["Title"] = "مشترياتي";
+    ViewData["NavKey"] = "purchases";
+    Layout = "_AccountLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>مشترياتي</h1>
+        <p>العقارات اللي اشتريتها عبر وسيط وإيصالات الدفع (وضع تجريبي).</p>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="w-empty">
+        <h2>مفيش مشتريات لسه</h2>
+        <p>لما تشتري عقار للبيع عبر وسيط هتلاقي الإيصال هنا.</p>
+        <a class="w-button w-button--primary" href="@Url.Content("~" + SiteRoutes.Listings + "?ListingTypes=Sale")">عقارات للبيع</a>
+    </div>
+}
+else
+{
+    <div class="w-table-wrap">
+        <table class="w-table">
+            <thead>
+                <tr>
+                    <th>رقم العملية</th>
+                    <th>العقار</th>
+                    <th>المبلغ</th>
+                    <th>التاريخ</th>
+                    <th>الحالة</th>
+                    <th>الإيصال</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var (css, label) = p.Status switch
+                    {
+                        PaymentStatus.Paid => ("ad-status--ok", "مدفوع"),
+                        PaymentStatus.Refunded => ("ad-status--warn", "تم الاسترداد"),
+                        PaymentStatus.Failed => ("ad-status--bad", "مرفوض"),
+                        _ => ("ad-status--muted", "معلّق"),
+                    };
+                    <tr>
+                        <td dir="ltr">@p.Reference</td>
+                        <td>@p.PropertyTitle</td>
+                        <td class="ad-amount">@p.Amount.ToString("N0", CultureInfo.InvariantCulture) ج.م</td>
+                        <td>@p.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</td>
+                        <td><span class="ad-status @css">@label</span></td>
+                        <td><a class="w-form-link" href="@Url.Content("~" + SiteRoutes.Receipt(p.Reference))">عرض الإيصال</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

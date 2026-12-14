@@ -1,0 +1,29 @@
+﻿@model WaseetProject.BLL.ViewModels.UserViewModel.ResetPasswordViewModel
+@{
+    ViewData["Title"] = "كلمة مرور جديدة";
+    Layout = "_AuthLayout";
+}
+
+<div class="a-heading">
+    <h1>اختار كلمة مرور جديدة</h1>
+    <p>من 8 حروف على الأقل.</p>
+</div>
+
+<form asp-controller="Password" asp-action="Reset" method="post">
+    <div asp-validation-summary="ModelOnly" class="a-error" role="alert"></div>
+    <input type="hidden" asp-for="Token" />
+
+    <label class="a-field">
+        كلمة المرور الجديدة
+        <input asp-for="NewPassword" maxlength="100" autocomplete="new-password" />
+        <span asp-validation-for="NewPassword" class="a-error"></span>
+    </label>
+
+    <label class="a-field">
+        تأكيد كلمة المرور
+        <input asp-for="ConfirmNewPassword" maxlength="100" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmNewPassword" class="a-error"></span>
+    </label>
+
+    <button type="submit" class="w-button w-button--primary a-submit">حفظ كلمة المرور</button>
+</form>

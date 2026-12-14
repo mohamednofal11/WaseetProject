@@ -1,0 +1,49 @@
+@model List<WaseetProject.BLL.ViewModels.ChatViewModel.ChatListItemViewModel>
+@using System.Globalization
+@{
+    ViewData["Title"] = "المحادثات";
+    ViewData["NavKey"] = "chat";
+    Layout = "_AccountLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/chat.css" asp-append-version="true" />
+}
+
+<div class="c-heading">
+    <h1>المحادثات</h1>
+    <p>محادثات خاصة بينك وبين أصحاب العقارات أو المهتمين بعقاراتك. بيانات التواصل الشخصية مش بتظهر للطرف التاني.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="w-empty">
+        <h2>مفيش محادثات لسه</h2>
+        <p>افتح أي عقار عاجبك واضغط «تواصل مع المعلن بشكل خاص» عشان تبدأ محادثة.</p>
+        <a class="w-button w-button--primary" href="@Url.Content("~" + SiteRoutes.Listings)">تصفح العقارات</a>
+    </div>
+}
+else
+{
+    <ul class="c-list" role="list">
+        @foreach (var c in Model)
+        {
+            <li>
+                <a class="c-list-item @(c.UnreadCount > 0 ? "c-unread" : null)" href="@Url.Content("~" + SiteRoutes.ChatFor(c.Id))">
+                    <span class="c-avatar" aria-hidden="true"><w-icon name="account-mail" /></span>
+                    <span class="c-list-copy">
+                        <span class="c-list-top">
+                            <strong>@c.PropertyTitle</strong>
+                            <time datetime="@c.LastActivity.ToString("s", CultureInfo.InvariantCulture)">@c.LastActivity.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</time>
+                        </span>
+                        <span class="c-list-who">@c.OtherSideLabel</span>
+                        <span class="c-list-last">@(c.LastMessage ?? "—")</span>
+                    </span>
+                    @if (c.UnreadCount > 0)
+                    {
+                        <span class="c-badge" aria-label="@c.UnreadCount رسالة غير مقروءة">@c.UnreadCount</span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+}

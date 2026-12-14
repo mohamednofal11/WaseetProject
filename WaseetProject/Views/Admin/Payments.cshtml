@@ -1,0 +1,87 @@
+@model WaseetProject.BLL.ViewModels.PaymentViewModel.AdminPaymentsViewModel
+@using System.Globalization
+@using WaseetProject.BLL.Common
+@{
+    ViewData["Title"] = "المدفوعات";
+    ViewData["NavKey"] = "payments";
+    Layout = "_AdminLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>المدفوعات</h1>
+        <p>عمليات الشراء عبر وسيط (وضع تجريبي: مفيش أي مبالغ حقيقية). عمولة وسيط @CommissionRates.PlatformPercent من المعلن على كل عملية مدفوعة.</p>
+    </div>
+</div>
+
+<div class="ad-stats">
+    <div class="ad-stat"><span class="ad-stat-icon"><w-icon name="admin-check" /></span><span><strong><w-num value="@Model.PaidCount" /></strong><small>عمليات مدفوعة</small></span></div>
+    <div class="ad-stat"><span class="ad-stat-icon"><w-icon name="admin-file" /></span><span><strong><w-num value="@Model.PaidTotal" unit="جنيه" /></strong><small>إجمالي المدفوع (جنيه)</small></span></div>
+    <div class="ad-stat"><span class="ad-stat-icon"><w-icon name="admin-check" /></span><span><strong><w-num value="@Model.TotalCommission" unit="جنيه" /></strong><small>صافي أرباح وسيط (جنيه)</small></span></div>
+    <div class="ad-stat ad-stat--warn"><span class="ad-stat-icon"><w-icon name="account-refresh" /></span><span><strong><w-num value="@Model.RefundedCount" /></strong><small>مستردة</small></span></div>
+    <div class="ad-stat ad-stat--alert"><span class="ad-stat-icon"><w-icon name="admin-close" /></span><span><strong><w-num value="@Model.FailedCount" /></strong><small>مرفوضة</small></span></div>
+</div>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>رقم العملية</th>
+                <th>العقار</th>
+                <th>المشتري</th>
+                <th>المبلغ</th>
+                <th>صافي ربح وسيط (@CommissionRates.PlatformPercent)</th>
+                <th>صافي للمعلن</th>
+                <th>البطاقة</th>
+                <th>التاريخ</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="10" class="ad-empty">مفيش عمليات دفع لسه.</td></tr>
+            }
+            @foreach (var p in Model.Items)
+            {
+                var (css, label) = p.Status switch
+                {
+                    PaymentStatus.Paid => ("ad-status--ok", "مدفوع"),
+                    PaymentStatus.Refunded => ("ad-status--warn", "مسترد"),
+                    PaymentStatus.Failed => ("ad-status--bad", "مرفوض"),
+                    _ => ("ad-status--muted", "معلّق"),
+                };
+                <tr>
+                    <td dir="ltr"><a class="w-form-link" href="@Url.Content("~" + SiteRoutes.Receipt(p.Reference))">@p.Reference</a></td>
+                    <td><a class="w-form-link" href="@Url.Content("~" + SiteRoutes.Property(p.PropertyId))" target="_blank" rel="noopener">@p.PropertyTitle</a></td>
+                    <td>@(p.BuyerName ?? "—")</td>
+                    <td class="ad-amount">@p.Amount.ToString("N0", CultureInfo.InvariantCulture) ج.م</td>
+                    <td class="ad-amount">@p.CommissionAmount.ToString("#,0.##", CultureInfo.InvariantCulture) ج.م</td>
+                    <td class="ad-amount">@(p.Status == PaymentStatus.Paid ? p.NetToAdvertiser.ToString("#,0.##", CultureInfo.InvariantCulture) + " ج.م" : "—")</td>
+                    <td dir="ltr">@(p.CardLast4 is null ? "—" : "•••• " + p.CardLast4)</td>
+                    <td>@p.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</td>
+                    <td><span class="ad-status @css">@label</span></td>
+                    <td>
+                        @if (p.Status == PaymentStatus.Paid)
+                        {
+                            <form class="w-inline-form" method="post" asp-action="Refund"
+                                  data-confirm="استرداد @p.Amount.ToString("N0", CultureInfo.InvariantCulture) جنيه لعملية @p.Reference؟ العقار هيرجع متاح للبيع تاني." data-confirm-title="استرداد المبلغ" data-confirm-ok="استرداد" data-confirm-danger>
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button class="w-button w-button--danger" type="submit">استرداد</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="ad-muted">—</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,14 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# صور المستخدمين المرفوعة
+WaseetProject/wwwroot/uploads/
+
+.idea/
+.vs/
+
+# إعدادات السيرفر الحقيقية (فيها باسوردات). القالب: appsettings.Production.example.json
+WaseetProject/appsettings.Production.json

@@ -1,0 +1,23 @@
+@{
+    var toasts = new List<(string Type, string Message)>();
+    if (TempData["Toast"] is string raw && !string.IsNullOrWhiteSpace(raw))
+    {
+        var cut = raw.IndexOf('|');
+        if (cut > 0) toasts.Add((raw[..cut], raw[(cut + 1)..]));
+        else toasts.Add(("info", raw));
+    }
+    if (TempData["Success"] is string ok && !string.IsNullOrWhiteSpace(ok)) toasts.Add(("success", ok));
+    if (TempData["Error"] is string err && !string.IsNullOrWhiteSpace(err)) toasts.Add(("error", err));
+    string Icon(string type) => type switch { "success" => "✓", "error" => "!", "warning" => "!", _ => "i" };
+    string Css(string type) => type is "success" or "error" or "warning" ? type : "info";
+}
+<div class="w-toasts" role="status" aria-live="polite">
+    @foreach (var (type, message) in toasts)
+    {
+        <div class="w-toast w-toast--@Css(type)">
+            <span class="w-toast-icon" aria-hidden="true">@Icon(type)</span>
+            <p class="w-toast-text">@message</p>
+            <button type="button" class="w-toast-close" aria-label="إغلاق الرسالة">×</button>
+        </div>
+    }
+</div>

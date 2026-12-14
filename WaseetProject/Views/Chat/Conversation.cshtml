@@ -1,0 +1,54 @@
+@model WaseetProject.BLL.ViewModels.ChatViewModel.ChatConversationViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "محادثة: " + Model.PropertyTitle;
+    ViewData["NavKey"] = "chat";
+    Layout = "_AccountLayout";
+    var isNew = Model.Id is null;
+    var action = isNew
+        ? Url.Content("~" + SiteRoutes.ChatStart(Model.PropertyId))
+        : Url.Content("~" + SiteRoutes.ChatFor(Model.Id!.Value) + "/Send");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/chat.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/pages/chat.js" asp-append-version="true" defer></script>
+}
+
+<div class="c-heading c-heading--row">
+    <div>
+        <a class="c-back" href="@Url.Content("~" + SiteRoutes.Chat)">‹ كل المحادثات</a>
+        <h1>@Model.PropertyTitle</h1>
+        <p>محادثة خاصة مع <b>@Model.OtherSideLabel</b></p>
+    </div>
+    <a class="w-button w-button--secondary" href="@Url.Content("~" + SiteRoutes.Property(Model.PropertyId))">عرض العقار</a>
+</div>
+
+<section class="c-chat" aria-label="المحادثة">
+    <p class="c-privacy"><w-icon name="account-shield" />للحفاظ على خصوصيتك: أرقام التليفون والإيميلات بتتخفي تلقائيًا من الرسايل.</p>
+
+    <div class="c-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions"
+         data-poll-url="@(isNew ? null : Url.Content("~" + SiteRoutes.ChatFor(Model.Id!.Value) + "/Messages"))"
+         data-last-id="@Model.LastMessageId">
+        @if (Model.Messages.Count == 0)
+        {
+            <p class="c-empty" id="chat-empty">@(isNew ? "اكتب أول رسالة لصاحب العقار. اسأل عن أي تفاصيل أو اطلب معاد معاينة." : "مفيش رسايل لسه.")</p>
+        }
+        @foreach (var m in Model.Messages)
+        {
+            <div class="c-bubble @(m.Mine ? "c-mine" : "c-theirs")" data-id="@m.Id">
+                <span class="c-who">@(m.Mine ? "أنت" : Model.OtherSideLabel)</span>
+                <p>@m.Body</p>
+                <time>@m.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</time>
+            </div>
+        }
+    </div>
+
+    <form class="c-form" id="chat-form" method="post" action="@action" data-ajax="@(isNew ? "false" : "true")" data-other="@Model.OtherSideLabel">
+        @Html.AntiForgeryToken()
+        <label for="chat-body" class="w-sr-only">رسالتك</label>
+        <textarea id="chat-body" name="Body" rows="2" maxlength="1000" required placeholder="اكتب رسالتك..."></textarea>
+        <button class="w-button w-button--primary" type="submit" id="chat-send">إرسال</button>
+    </form>
+</section>

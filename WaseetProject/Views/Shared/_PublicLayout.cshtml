@@ -1,0 +1,41 @@
+@{
+    var title = ViewData["Title"] as string;
+    var description = ViewData["Description"] as string;
+    var mainClass = ViewData["MainClass"] as string;
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(string.IsNullOrWhiteSpace(title) ? "وسيط" : title + " | وسيط")</title>
+    @if (!string.IsNullOrWhiteSpace(description))
+    {
+        <meta name="description" content="@description" />
+    }
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reset.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/typography.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/property-cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layouts/razor.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-shell="public">
+    <a class="w-skip" href="#main-content">انتقل إلى المحتوى</a>
+    <partial name="_PublicHeader" />
+    <main id="main-content" tabindex="-1" class="@mainClass">
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+    <partial name="_PublicFooter" />
+    <partial name="_ContactDialog" />
+    <script src="~/js/core/ui.js" asp-append-version="true" defer></script>
+    <script src="~/js/core/layout.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

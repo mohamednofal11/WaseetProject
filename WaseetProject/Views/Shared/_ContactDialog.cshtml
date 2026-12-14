@@ -1,0 +1,18 @@
+@{
+    var form = new WaseetProject.BLL.ViewModels.ContactViewModel.ContactFormViewModel
+    {
+        IsSignedIn = User.IsAuthenticatedUser(),
+        Name = User.GetFullName(),
+        Email = User.GetEmail(),
+    };
+    ViewData["ContactPrefix"] = "contact-modal";
+}
+<dialog class="w-modal ct-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+    <div class="w-modal-header">
+        <h2 id="contact-dialog-title">تواصل معنا</h2>
+        <button class="w-icon-button" type="button" data-close-dialog aria-label="إغلاق"><w-icon name="public-close" /></button>
+    </div>
+    <div class="w-modal-body">
+        <partial name="~/Views/Contact/_ContactForm.cshtml" model="form" view-data="ViewData" />
+    </div>
+</dialog>

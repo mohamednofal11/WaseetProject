@@ -1,0 +1,19 @@
+@model WaseetProject.BLL.ViewModels.ContactViewModel.ContactFormViewModel
+@{
+    ViewData["Title"] = "تواصل معنا";
+    ViewData["Description"] = "ابعت مشكلتك أو استفسارك أو اقتراحك لفريق وسيط.";
+    ViewData["ContactReturnUrl"] = Url.Content("~/");
+    ViewData["ContactPrefix"] = "contact-page";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/contact.css" asp-append-version="true" />
+}
+<div class="w-container ct-page">
+    <header class="ct-head">
+        <h1>تواصل معنا</h1>
+        <p>عندك مشكلة أو استفسار أو اقتراح؟ اكتب لنا هنا، وفريق وسيط هيرد عليك في أقرب وقت.</p>
+    </header>
+    <div class="ct-card">
+        <partial name="~/Views/Contact/_ContactForm.cshtml" model="Model" />
+    </div>
+</div>

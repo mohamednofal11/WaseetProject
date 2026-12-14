@@ -1,0 +1,47 @@
+@model WaseetProject.BLL.ViewModels.PaymentViewModel.ReceiptViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "إيصال الدفع " + Model.Reference;
+    var isAdmin = ViewData["IsAdmin"] is true;
+    var (css, label) = Model.Status switch
+    {
+        PaymentStatus.Paid => ("k-status--ok", "مدفوع"),
+        PaymentStatus.Refunded => ("k-status--warn", "تم الاسترداد"),
+        PaymentStatus.Failed => ("k-status--bad", "مرفوض"),
+        _ => ("k-status--warn", "معلّق"),
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/checkout.css" asp-append-version="true" />
+}
+
+<div class="w-container k-page">
+    <section class="k-card k-receipt" aria-labelledby="receipt-title">
+        <div class="k-receipt-head">
+            <span class="k-check" aria-hidden="true">@(Model.Status == PaymentStatus.Paid ? "✓" : "!")</span>
+            <h1 id="receipt-title">@(Model.Status == PaymentStatus.Paid ? "تم الدفع بنجاح" : "إيصال العملية")</h1>
+            <p>وضع تجريبي: مفيش أي مبلغ حقيقي اتخصم.</p>
+        </div>
+        <dl class="k-lines k-lines--receipt">
+            <dt>رقم العملية</dt><dd dir="ltr">@Model.Reference</dd>
+            <dt>العقار</dt><dd>@Model.PropertyTitle</dd>
+            <dt>المنطقة</dt><dd>@Model.AreaName</dd>
+            <dt>المبلغ</dt><dd><strong>@Model.Amount.ToString("N0", CultureInfo.InvariantCulture) جنيه</strong></dd>
+            <dt>التاريخ</dt><dd>@((Model.PaidAt ?? Model.CreatedAt).ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture))</dd>
+            <dt>البطاقة</dt><dd dir="ltr">@(Model.CardLast4 is null ? "—" : "•••• •••• •••• " + Model.CardLast4)</dd>
+            <dt>الحالة</dt><dd><span class="k-status @css">@label</span></dd>
+        </dl>
+        <div class="k-actions">
+            @if (isAdmin)
+            {
+                <a class="w-button w-button--primary" href="@Url.Content("~/Admin/Payments")">رجوع للمدفوعات</a>
+            }
+            else
+            {
+                <a class="w-button w-button--primary" href="@Url.Content("~" + SiteRoutes.Purchases)">مشترياتي</a>
+                <a class="w-button w-button--secondary" href="@Url.Content("~" + SiteRoutes.Listings)">تصفح عقارات تانية</a>
+            }
+            <button class="w-button w-button--secondary" type="button" onclick="window.print()">طباعة الإيصال</button>
+        </div>
+    </section>
+</div>

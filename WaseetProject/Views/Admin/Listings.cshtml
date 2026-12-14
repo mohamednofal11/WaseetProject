@@ -1,0 +1,148 @@
+@model AdminListingsPageViewModel
+@using System.Globalization
+@using WaseetProject.DAL.Entities.Enums
+@{
+    ViewData["Title"] = "كل العقارات";
+    ViewData["NavKey"] = "listings";
+    Layout = "_AdminLayout";
+    var list = Model.List;
+    var f = list.Filter;
+    var counts = list.StatusCounts;
+    int Count(PropertyStatus s) => counts.TryGetValue(s, out var n) ? n : 0;
+    var total = counts.Values.Sum();
+    var statusFilters = new[]
+    {
+        PropertyStatus.Pending, PropertyStatus.Available, PropertyStatus.Rejected,
+        PropertyStatus.Suspended, PropertyStatus.Reserved, PropertyStatus.Sold,
+    };
+    string Url2(int page, PropertyStatus? status)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(f.Search)) parts.Add("search=" + Uri.EscapeDataString(f.Search));
+        if (status.HasValue) parts.Add("status=" + status.Value);
+        if (f.ListingType.HasValue) parts.Add("type=" + f.ListingType.Value);
+        if (f.PropertyTypeId.HasValue) parts.Add("ptype=" + f.PropertyTypeId.Value);
+        if (page > 1) parts.Add("page=" + page);
+        return Url.Content("~/Admin/Listings") + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
+    }
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>كل العقارات</h1>
+        <p>كل الإعلانات بكل حالاتها. افتح أي إعلان لمراجعة تفاصيله الكاملة وتغيير حالته.</p>
+    </div>
+</div>
+
+<div class="ad-stats">
+    <a class="ad-stat @(f.Status is null ? "ad-stat--active" : null)" href="@Url2(1, null)"><span class="ad-stat-icon"><w-icon name="account-building" /></span><span><strong><w-num value="@total" /></strong><small>الكل</small></span></a>
+    @foreach (var s in statusFilters)
+    {
+        var css = s switch { PropertyStatus.Pending => "ad-stat--warn", PropertyStatus.Rejected or PropertyStatus.Suspended => "ad-stat--alert", _ => null };
+        <a class="ad-stat @css @(f.Status == s ? "ad-stat--active" : null)" href="@Url2(1, s)"><span class="ad-stat-icon"><w-icon name="account-building" /></span><span><strong><w-num value="@Count(s)" /></strong><small>@StatusLabels.Property(s)</small></span></a>
+    }
+</div>
+
+<form class="ad-toolbar" method="get" action="@Url.Content("~/Admin/Listings")" aria-label="بحث وفلترة العقارات">
+    <label class="w-field ad-grow">بحث
+        <input type="search" name="search" value="@f.Search" maxlength="100" placeholder="عنوان الإعلان أو اسم المعلن أو المنطقة" />
+    </label>
+    <label class="w-field">الحالة
+        <select name="status">
+            <option value="">كل الحالات</option>
+            @foreach (var s in StatusLabels.Tabs)
+            {
+                <option value="@s" selected="@(f.Status == s)">@StatusLabels.Property(s)</option>
+            }
+        </select>
+    </label>
+    <label class="w-field">نوع المعاملة
+        <select name="type">
+            <option value="">الكل</option>
+            <option value="@ListingType.Sale" selected="@(f.ListingType == ListingType.Sale)">للبيع</option>
+            <option value="@ListingType.Rent" selected="@(f.ListingType == ListingType.Rent)">للإيجار</option>
+        </select>
+    </label>
+    <label class="w-field">نوع الوحدة
+        <select name="ptype">
+            <option value="">كل الأنواع</option>
+            @foreach (var t in Model.PropertyTypes)
+            {
+                <option value="@t.Id" selected="@(f.PropertyTypeId == t.Id)">@t.Name</option>
+            }
+        </select>
+    </label>
+    <button class="w-button w-button--primary" type="submit">بحث</button>
+    <a class="w-button w-button--secondary" href="@Url.Content("~/Admin/Listings")">مسح</a>
+</form>
+
+<p class="ad-count" role="status">@list.TotalCount @(list.TotalCount == 1 ? "إعلان" : "إعلانات")</p>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>الإعلان</th>
+                <th>المعلن</th>
+                <th>المنطقة</th>
+                <th>النوع</th>
+                <th>السعر</th>
+                <th>تاريخ الإضافة</th>
+                <th>الحالة</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (list.Items.Count == 0)
+            {
+                <tr><td colspan="8" class="ad-empty">لا توجد إعلانات مطابقة.</td></tr>
+            }
+            @foreach (var p in list.Items)
+            {
+                var details = Url.Content("~/Admin/Listings/" + p.Id) + "?returnUrl=" + Uri.EscapeDataString(back);
+                <tr>
+                    <td>
+                        <a class="ad-listing" href="@details">
+                            @if (p.MainImageUrl is not null)
+                            {
+                                <img src="@p.MainImageUrl" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="ad-listing-noimg"><w-icon name="account-building" /></span>
+                            }
+                            <strong>@p.Title</strong>
+                        </a>
+                    </td>
+                    <td>@p.AdvertiserName</td>
+                    <td>@p.AreaName</td>
+                    <td>@(p.ListingType == ListingType.Rent ? "للإيجار" : "للبيع")</td>
+                    <td class="ad-amount">@p.Price.ToString("N0", CultureInfo.InvariantCulture) ج.م</td>
+                    <td>@p.CreatedAt.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)</td>
+                    <td><span class="w-badge @StatusLabels.BadgeClass(p.Status)">@StatusLabels.Property(p.Status)</span></td>
+                    <td><a class="w-button w-button--secondary" href="@details">التفاصيل</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (list.TotalPages > 1)
+{
+    <nav class="ad-pager" aria-label="صفحات العقارات">
+        @if (list.HasPrevious)
+        {
+            <a href="@Url2(list.Page - 1, f.Status)">السابق</a>
+        }
+        <span aria-current="page">@list.Page / @list.TotalPages</span>
+        @if (list.HasNext)
+        {
+            <a href="@Url2(list.Page + 1, f.Status)">التالي</a>
+        }
+    </nav>
+}

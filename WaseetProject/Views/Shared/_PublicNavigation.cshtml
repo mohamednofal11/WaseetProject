@@ -1,0 +1,11 @@
+@{
+    var role = User.GetRole();
+    var active = ViewData["NavKey"] as string;
+    (string Key, string Label)[] links = { ("home", "الرئيسية"), ("listings", "تصفح العقارات"), ("sale", "للبيع"), ("rent", "للإيجار") };
+}
+<nav class="w-public-nav" aria-label="التنقل الرئيسي">
+    @foreach (var link in links)
+    {
+        <a href="@Url.Content("~" + SiteRoutes.ForPublic(link.Key, role))" aria-current="@(active == link.Key ? "page" : null)">@link.Label</a>
+    }
+</nav>

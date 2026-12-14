@@ -1,0 +1,169 @@
+@model AdminUsersPageViewModel
+@using System.Globalization
+@using WaseetProject.BLL.Common
+@{
+    ViewData["Title"] = "المستخدمون";
+    ViewData["NavKey"] = "users";
+    Layout = "_AdminLayout";
+    var list = Model.List;
+    var f = list.Filter;
+    var s = Model.Stats;
+    var back = Context.Request.Path + Context.Request.QueryString;
+    var cards = new (string Label, int Value, string Icon, string? Css)[]
+    {
+        ("إجمالي المستخدمين", s.Total, "admin-users", null),
+        ("باحثين", s.Seekers, "account-search", null),
+        ("ملاك", s.Owners, "account-user", null),
+        ("سماسرة", s.Brokers, "account-user", null),
+        ("مكاتب", s.Agencies, "admin-building", null),
+        ("موظفين", s.Agents, "account-users", null),
+        ("موقوفون", s.Banned, "admin-close", s.Banned > 0 ? "ad-stat--alert" : null),
+    };
+    string PageUrl(int page)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(f.Search)) parts.Add("search=" + Uri.EscapeDataString(f.Search));
+        if (f.RoleId.HasValue) parts.Add("role=" + f.RoleId.Value);
+        if (Model.Status is not null) parts.Add("status=" + Model.Status);
+        parts.Add("page=" + page);
+        return Url.Content("~/Admin/Users") + "?" + string.Join("&", parts);
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>المستخدمون</h1>
+        <p>ابحث في الحسابات، وأوقف أي حساب مخالف مع ذكر السبب.</p>
+    </div>
+</div>
+
+<div class="ad-stats">
+    @foreach (var card in cards)
+    {
+        <div class="ad-stat @card.Css"><span class="ad-stat-icon"><w-icon name="@card.Icon" /></span><span><strong><w-num value="@card.Value" /></strong><small>@card.Label</small></span></div>
+    }
+</div>
+
+<form class="ad-toolbar" method="get" asp-action="Users" aria-label="بحث وفلترة المستخدمين">
+    <label class="w-field ad-grow">بحث
+        <input type="search" name="search" value="@f.Search" maxlength="100" placeholder="الاسم أو البريد أو الموبايل" />
+    </label>
+    <label class="w-field">نوع الحساب
+        <select name="role">
+            <option value="">كل الأنواع</option>
+            @foreach (var role in list.Roles)
+            {
+                <option value="@role.Id" selected="@(f.RoleId == role.Id)">@SiteRoutes.RoleLabel(role.Name)</option>
+            }
+        </select>
+    </label>
+    <label class="w-field">الحالة
+        <select name="status">
+            <option value="">كل الحالات</option>
+            <option value="active" selected="@(Model.Status == "active")">نشط</option>
+            <option value="banned" selected="@(Model.Status == "banned")">موقوف</option>
+        </select>
+    </label>
+    <button class="w-button w-button--primary" type="submit">بحث</button>
+    <a class="w-button w-button--secondary" asp-action="Users">مسح</a>
+</form>
+
+<p class="ad-count" role="status">@list.TotalCount @(list.TotalCount == 1 ? "حساب" : "حسابات")</p>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>المستخدم</th>
+                <th>نوع الحساب</th>
+                <th>الموبايل</th>
+                <th>تاريخ التسجيل</th>
+                <th>العقارات</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (list.Items.Count == 0)
+            {
+                <tr><td colspan="7" class="ad-empty">لا توجد حسابات مطابقة.</td></tr>
+            }
+            @foreach (var u in list.Items)
+            {
+                var isAdmin = u.RoleName == RoleNames.Admin;
+                var isSelf = u.Id == Model.CurrentUserId;
+                <tr>
+                    <td><span class="ad-user"><strong>@u.FullName</strong><small>@u.Email</small></span></td>
+                    <td>@SiteRoutes.RoleLabel(u.RoleName)@if (u.IsVerified) {<span class="ad-muted"> · موثّق</span>}</td>
+                    <td dir="ltr">@(u.Phone ?? "—")</td>
+                    <td>@u.CreatedAt.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)</td>
+                    <td>@u.PropertiesCount</td>
+                    <td>
+                        @if (u.IsBanned)
+                        {
+                            <span class="ad-status ad-status--bad">موقوف</span>
+                            <span class="ad-reason">السبب: @u.BanReason</span>
+                        }
+                        else if (!u.IsActive)
+                        {
+                            <span class="ad-status ad-status--muted">غير نشط</span>
+                        }
+                        else
+                        {
+                            <span class="ad-status ad-status--ok">نشط</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="ad-actions">
+                            @if (isAdmin || isSelf)
+                            {
+                                <span class="ad-muted">—</span>
+                            }
+                            else if (u.IsBanned)
+                            {
+                                <form class="w-inline-form" method="post" asp-action="Unban"
+                                      data-confirm="إلغاء إيقاف حساب «@u.FullName»؟ هيقدر يسجّل دخوله تاني."
+                                      data-confirm-title="إلغاء الإيقاف" data-confirm-ok="إلغاء الإيقاف">
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <input type="hidden" name="returnUrl" value="@back" />
+                                    <button class="w-button w-button--secondary" type="submit">إلغاء الإيقاف</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form class="w-inline-form" method="post" asp-action="Ban"
+                                      data-confirm="إيقاف حساب «@u.FullName»؟ مش هيقدر يسجّل دخول، وإعلاناته هتختفي من الموقع. السبب هيوصله بالإيميل وفي الإشعارات."
+                                      data-confirm-title="إيقاف الحساب" data-confirm-ok="إيقاف الحساب" data-confirm-danger
+                                      data-confirm-reason="Reason" data-reason-required data-reason-label="سبب الإيقاف (مطلوب، حتى 500 حرف)">
+                                    <input type="hidden" name="UserId" value="@u.Id" />
+                                    <input type="hidden" name="Reason" value="" />
+                                    <input type="hidden" name="returnUrl" value="@back" />
+                                    <button class="w-button w-button--danger" type="submit">إيقاف</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (list.TotalPages > 1)
+{
+    <nav class="ad-pager" aria-label="صفحات المستخدمين">
+        @if (list.HasPrevious)
+        {
+            <a href="@PageUrl(list.Page - 1)">السابق</a>
+        }
+        <span aria-current="page">@list.Page / @list.TotalPages</span>
+        @if (list.HasNext)
+        {
+            <a href="@PageUrl(list.Page + 1)">التالي</a>
+        }
+    </nav>
+}

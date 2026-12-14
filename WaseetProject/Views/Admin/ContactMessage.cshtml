@@ -1,0 +1,83 @@
+@model WaseetProject.BLL.ViewModels.ContactViewModel.ContactMessageItemViewModel
+@using System.Globalization
+@using WaseetProject.BLL.Common
+@{
+    ViewData["Title"] = "رسالة تواصل";
+    ViewData["NavKey"] = "contact";
+    Layout = "_AdminLayout";
+    var self = $"/Admin/ContactMessages/{Model.Id}";
+    ViewData["SupportAdmin"] = true;
+    ViewData["SupportSendUrl"] = Url.Content("~" + self + "/Reply");
+    ViewData["SupportPollUrl"] = Url.Content("~" + self + "/Messages");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/chat.css" asp-append-version="true" />
+}
+@section Scripts {
+    @if (Model.IsRegistered)
+    {
+        <script src="~/js/pages/chat.js" asp-append-version="true" defer></script>
+    }
+}
+
+<div class="o-heading">
+    <div>
+        <h1>@Model.Subject</h1>
+        <p>
+            <span class="ad-status @SupportLabels.Css(Model.Status)">@SupportLabels.Status(Model.Status)</span>
+            @if (Model.IsClosed && Model.ResolvedAt is not null)
+            {
+                <span class="ad-muted">@Model.ResolvedAt.Value.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</span>
+            }
+        </p>
+    </div>
+    <div class="ad-actions">
+        <a class="w-button" href="@Url.Action("ContactMessages")">رجوع للرسائل</a>
+        @if (!Model.IsClosed)
+        {
+            <form class="w-inline-form" method="post" action="@Url.Action("ResolveContactMessage", new { id = Model.Id })"
+                  data-confirm="تعليم المشكلة كمحلولة؟ المحادثة هتتقفل عند الطرفين@(Model.IsRegistered ? " والمرسل هيوصله إشعار" : "")." data-confirm-title="تم الحل" data-confirm-ok="تم الحل">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@self" />
+                <button class="w-button w-button--primary" type="submit">تم الحل</button>
+            </form>
+        }
+        else
+        {
+            <form class="w-inline-form" method="post" action="@Url.Action("ReopenContactMessage", new { id = Model.Id })"
+                  data-confirm="فتح المحادثة تاني؟ المرسل هيقدر يرد من جديد." data-confirm-title="إعادة فتح" data-confirm-ok="إعادة فتح">
+                @Html.AntiForgeryToken()
+                <button class="w-button" type="submit">إعادة فتح</button>
+            </form>
+        }
+    </div>
+</div>
+
+<section class="ad-section" aria-labelledby="sender-title">
+    <h2 id="sender-title">المرسل</h2>
+    <dl class="ad-facts">
+        <div><dt>الاسم</dt><dd>@Model.Name</dd></div>
+        <div><dt>البريد</dt><dd dir="ltr"><a class="w-form-link" href="mailto:@Model.Email">@Model.Email</a></dd></div>
+        <div><dt>النوع</dt><dd>@(Model.IsRegistered ? "مستخدم مسجّل" + (Model.RoleName is null ? "" : " (" + ListingLabels.Role(Model.RoleName) + ")") : "زائر")</dd></div>
+        <div><dt>التاريخ</dt><dd>@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</dd></div>
+    </dl>
+</section>
+
+<section class="ad-section" aria-labelledby="body-title">
+    <h2 id="body-title">الرسالة</h2>
+    <p class="ad-message">@Model.Body</p>
+</section>
+
+<section class="ad-section" aria-labelledby="chat-title">
+    <h2 id="chat-title">المحادثة مع المرسل</h2>
+    @if (Model.IsRegistered)
+    {
+        <partial name="_SupportChat" model="Model" view-data="ViewData" />
+    }
+    else
+    {
+        <p class="sp-guest">المرسل زائر بدون حساب – تواصل معه على البريد <a class="w-form-link" dir="ltr" href="mailto:@Model.Email">@Model.Email</a></p>
+    }
+</section>

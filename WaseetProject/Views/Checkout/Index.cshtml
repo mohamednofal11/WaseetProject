@@ -1,0 +1,80 @@
+@model CheckoutPageViewModel
+@using System.Globalization
+@{
+    var s = Model.Summary;
+    ViewData["Title"] = "إتمام الشراء: " + s.Title;
+    ViewData["NavKey"] = "listings";
+    var price = s.Price.ToString("N0", CultureInfo.InvariantCulture);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/checkout.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/pages/checkout.js" asp-append-version="true" defer></script>
+}
+
+<div class="w-container k-page">
+    <nav class="w-breadcrumbs" aria-label="مسار التنقل">
+        <a href="@Url.Content("~/")">الرئيسية</a><w-icon name="public-arrow" />
+        <a href="@Url.Content("~" + SiteRoutes.Property(s.PropertyId))">@s.Title</a><w-icon name="public-arrow" />
+        <span aria-current="page">إتمام الشراء</span>
+    </nav>
+
+    <div class="k-demo" role="note">
+        <w-icon name="public-alert" />
+        <p><b>وضع تجريبي:</b> لن يتم خصم أي مبلغ حقيقي. استخدم البطاقة <bdi dir="ltr">4242 4242 4242 4242</bdi></p>
+    </div>
+
+    <div class="k-layout">
+        <section class="k-card k-pay" aria-labelledby="pay-title">
+            <h1 id="pay-title">الدفع بالبطاقة</h1>
+            <p class="k-sub"><w-icon name="public-shield" />دفع آمن عبر وسيط. مش بنخزن رقم البطاقة كامل ولا الـ CVV.</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Error))
+            {
+                <p class="k-error" role="alert">@Model.Error</p>
+            }
+
+            <form method="post" action="@Url.Content("~" + SiteRoutes.Checkout(s.PropertyId))" class="k-form" id="checkout-form" autocomplete="on" novalidate>
+                @Html.AntiForgeryToken()
+                <label class="w-field">الاسم على البطاقة
+                    <input name="CardName" value="@Model.CardName" maxlength="100" autocomplete="cc-name" required placeholder="مثلًا: AHMED MOHAMED" />
+                </label>
+                <label class="w-field">رقم البطاقة
+                    <span class="k-input-icon">
+                        <input name="CardNumber" id="card-number" inputmode="numeric" maxlength="23" autocomplete="cc-number" required dir="ltr" placeholder="4242 4242 4242 4242" />
+                        <span class="k-brand" id="card-brand" aria-hidden="true"></span>
+                    </span>
+                </label>
+                <div class="k-row">
+                    <label class="w-field">تاريخ الانتهاء
+                        <input name="Expiry" id="card-expiry" inputmode="numeric" maxlength="7" autocomplete="cc-exp" required dir="ltr" placeholder="MM/YY" />
+                    </label>
+                    <label class="w-field">CVV
+                        <input name="Cvv" id="card-cvv" type="password" inputmode="numeric" maxlength="4" autocomplete="cc-csc" required dir="ltr" placeholder="•••" />
+                    </label>
+                </div>
+                <p class="k-client-error" id="checkout-error" role="alert"></p>
+                <button class="w-button w-button--primary k-submit" type="submit" id="checkout-submit">ادفع @price جنيه</button>
+                <p class="k-hint">بطاقة للتجربة بالرفض: <bdi dir="ltr">4000 0000 0000 0002</bdi>. أي تاريخ انتهاء في المستقبل وأي CVV من 3 أرقام.</p>
+            </form>
+        </section>
+
+        <aside class="k-card k-summary" aria-labelledby="sum-title">
+            <h2 id="sum-title">ملخص الطلب</h2>
+            @if (!string.IsNullOrWhiteSpace(s.ImageUrl))
+            {
+                <img src="@s.ImageUrl" alt="@s.Title" class="k-image" />
+            }
+            <h3>@s.Title</h3>
+            <dl class="k-lines">
+                <dt>النوع</dt><dd>@s.PropertyTypeName</dd>
+                <dt>المنطقة</dt><dd>@s.AreaName، مدينة السادات</dd>
+                <dt>المساحة</dt><dd>@s.SizeM2.ToString("#,0.##", CultureInfo.InvariantCulture) م²</dd>
+                <dt>رسوم الخدمة</dt><dd>0 جنيه</dd>
+            </dl>
+            <div class="k-total"><span>الإجمالي</span><strong>@price جنيه</strong></div>
+            <p class="k-note">بعد الدفع الإعلان بيتحجز باسمك ويختفي من البحث، وصاحب العقار بيوصله إشعار.</p>
+        </aside>
+    </div>
+</div>

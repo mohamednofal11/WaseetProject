@@ -1,0 +1,90 @@
+@model List<WaseetProject.BLL.ViewModels.AdminViewModel.AdminCompanyItemViewModel>
+@{
+    ViewData["Title"] = "المكاتب العقارية";
+    ViewData["NavKey"] = "companies";
+    Layout = "_AdminLayout";
+    var search = ViewData["Search"] as string;
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>المكاتب العقارية</h1>
+        <p>كل المكاتب المسجلة، مع صاحب المكتب وعدد الموظفين والإعلانات.</p>
+    </div>
+</div>
+
+<form class="ad-toolbar" method="get" asp-action="Companies" aria-label="بحث في المكاتب">
+    <label class="w-field ad-grow">بحث
+        <input type="search" name="search" value="@search" maxlength="100" placeholder="اسم المكتب أو العنوان" />
+    </label>
+    <button class="w-button w-button--primary" type="submit">بحث</button>
+    <a class="w-button w-button--secondary" asp-action="Companies">مسح</a>
+</form>
+
+<p class="ad-count" role="status">@Model.Count @(Model.Count == 1 ? "مكتب" : "مكاتب")</p>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>المكتب</th>
+                <th>صاحب المكتب</th>
+                <th>الموظفين</th>
+                <th>الإعلانات</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="ad-empty">لا توجد مكاتب.</td></tr>
+            }
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><span class="ad-user"><strong>@c.Name</strong><span class="ad-muted">@(c.Address ?? "")</span><small>@(c.Phone ?? "")</small></span></td>
+                    <td>
+                        @if (c.OwnerName is null)
+                        {
+                            <span class="ad-muted">—</span>
+                        }
+                        else
+                        {
+                            <span class="ad-user"><span>@c.OwnerName</span><small>@c.OwnerEmail</small></span>
+                        }
+                    </td>
+                    <td>@c.AgentsCount</td>
+                    <td>@c.ListingsCount</td>
+                    <td>
+                        @if (c.IsApproved)
+                        {
+                            <span class="ad-status ad-status--ok">مفعّل</span>
+                        }
+                        else
+                        {
+                            <span class="ad-status ad-status--warn">غير مفعّل</span>
+                        }
+                    </td>
+                    <td>
+                        <form class="w-inline-form" method="post" asp-action="SetCompanyActive"
+                              data-confirm="@(c.IsApproved ? $"إيقاف مكتب «{c.Name}»؟" : $"تفعيل مكتب «{c.Name}»؟")"
+                              data-confirm-title="@(c.IsApproved ? "إيقاف المكتب" : "تفعيل المكتب")"
+                              data-confirm-ok="@(c.IsApproved ? "إيقاف" : "تفعيل")"
+                              data-confirm-danger="@(c.IsApproved ? "true" : null)">
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <input type="hidden" name="active" value="@(c.IsApproved ? "false" : "true")" />
+                            <input type="hidden" name="returnUrl" value="@back" />
+                            <button class="w-button @(c.IsApproved ? "w-button--danger" : "w-button--primary")" type="submit">@(c.IsApproved ? "إيقاف" : "تفعيل")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

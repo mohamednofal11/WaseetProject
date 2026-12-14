@@ -1,0 +1,56 @@
+@model WaseetProject.BLL.ViewModels.ContactViewModel.ContactFormViewModel
+@using WaseetProject.BLL.Services.Classes
+@{
+    var returnUrl = ViewData["ContactReturnUrl"] as string ?? Context.Request.Path + Context.Request.QueryString;
+    var prefix = ViewData["ContactPrefix"] as string ?? "contact";
+}
+<form class="ct-form" method="post" action="@Url.Content("~" + SiteRoutes.Contact)" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <div asp-validation-summary="ModelOnly" class="ct-errors" role="alert"></div>
+    <div class="ct-grid">
+        <label class="w-field" for="@prefix-name">
+            <span>الاسم</span>
+            @if (Model.IsSignedIn)
+            {
+                <input id="@prefix-name" type="text" value="@Model.Name" readonly aria-readonly="true" />
+            }
+            else
+            {
+                <input id="@prefix-name" name="Name" type="text" value="@Model.Name" required maxlength="100" autocomplete="name" />
+                <span asp-validation-for="Name" class="ct-error"></span>
+            }
+        </label>
+        <label class="w-field" for="@prefix-email">
+            <span>البريد الإلكتروني</span>
+            @if (Model.IsSignedIn)
+            {
+                <input id="@prefix-email" type="email" value="@Model.Email" readonly aria-readonly="true" dir="ltr" />
+            }
+            else
+            {
+                <input id="@prefix-email" name="Email" type="email" value="@Model.Email" required maxlength="120" autocomplete="email" dir="ltr" />
+                <span asp-validation-for="Email" class="ct-error"></span>
+            }
+        </label>
+    </div>
+    <label class="w-field" for="@prefix-subject">
+        <span>الموضوع</span>
+        <select id="@prefix-subject" name="Subject" required>
+            <option value="">اختار الموضوع</option>
+            @foreach (var s in ContactService.Subjects)
+            {
+                <option value="@s" selected="@(s == Model.Subject)">@s</option>
+            }
+        </select>
+        <span asp-validation-for="Subject" class="ct-error"></span>
+    </label>
+    <label class="w-field" for="@prefix-body">
+        <span>وصف المشكلة أو الاستفسار</span>
+        <textarea id="@prefix-body" name="Body" required minlength="20" maxlength="2000" rows="6" placeholder="اكتب التفاصيل (20 حرف على الأقل)">@Model.Body</textarea>
+        <span asp-validation-for="Body" class="ct-error"></span>
+    </label>
+    <div class="ct-actions">
+        <button class="w-button w-button--primary" type="submit">إرسال الرسالة</button>
+    </div>
+</form>

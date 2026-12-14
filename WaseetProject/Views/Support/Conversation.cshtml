@@ -1,0 +1,31 @@
+@model WaseetProject.BLL.ViewModels.ContactViewModel.ContactMessageItemViewModel
+@{
+    ViewData["Title"] = "الدعم: " + Model.Subject;
+    ViewData["NavKey"] = "support";
+    Layout = "_AccountLayout";
+    ViewData["SupportAdmin"] = false;
+    ViewData["SupportSendUrl"] = Url.Content("~" + SiteRoutes.SupportFor(Model.Id) + "/Send");
+    ViewData["SupportPollUrl"] = Url.Content("~" + SiteRoutes.SupportFor(Model.Id) + "/Messages");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/chat.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/pages/chat.js" asp-append-version="true" defer></script>
+}
+
+<div class="c-heading c-heading--row">
+    <div>
+        <a class="c-back" href="@Url.Content("~" + SiteRoutes.Support)">‹ رسائلي للدعم</a>
+        <h1>@Model.Subject</h1>
+        <p>محادثة مع <b>فريق وسيط</b> · <span class="ad-status @SupportLabels.Css(Model.Status)">@SupportLabels.Status(Model.Status)</span></p>
+    </div>
+</div>
+
+@if (Model.IsClosed)
+{
+    <p class="sp-guest">تم حل المشكلة، والمحادثة متاحة للقراءة بس. لو عندك مشكلة جديدة ابعت رسالة جديدة من «تواصل معنا».</p>
+}
+
+<partial name="_SupportChat" model="Model" view-data="ViewData" />

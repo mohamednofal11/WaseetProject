@@ -1,0 +1,13 @@
+﻿@model WaseetProject.ViewComponents.NotificationBellModel
+@{
+    var count = Model.UnreadCount;
+    var label = count > 0 ? $"الإشعارات: {count} غير مقروء" : "الإشعارات";
+    var shown = count > 99 ? "99+" : count.ToString();
+}
+<a class="w-icon-button w-notification" asp-controller="Notifications" asp-action="Index" aria-label="@label">
+    <w-icon name="@Model.Icon" />
+    @if (count > 0)
+    {
+        <span class="w-notification-count" aria-hidden="true">@shown</span>
+    }
+</a>

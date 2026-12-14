@@ -1,0 +1,181 @@
+@model WaseetProject.BLL.ViewModels.PropertyViewModel.AdminListingDetailsViewModel
+@using System.Globalization
+@using WaseetProject.BLL.Common
+@using WaseetProject.BLL.ViewModels.PropertyViewModel
+@using WaseetProject.DAL.Entities.Enums
+@{
+    ViewData["Title"] = "تفاصيل الإعلان: " + Model.Title;
+    ViewData["NavKey"] = Model.IsEdit ? "edits" : Model.Status == PropertyStatus.Pending ? "review" : "listings";
+    Layout = "_AdminLayout";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+    var back = returnUrl ?? (Model.IsEdit ? "/Admin/Edits" : Model.Status == PropertyStatus.Pending ? "/reviewprop/propview" : "/Admin/Listings");
+    var decideUrl = Url.Content("~/Admin/Listings/" + Model.Id + "/Decide");
+    var price = Model.Price.ToString("N0", CultureInfo.InvariantCulture) + " جنيه";
+    var facts = new List<(string Label, string Value)>
+    {
+        ("نوع المعاملة", ListingLabels.Type(Model.ListingType)),
+    };
+    if (Model.ListingType == ListingType.Rent) facts.Add(("فترة الإيجار", ListingLabels.Rent(Model.RentPeriod)));
+    facts.AddRange(new[]
+    {
+        ("التصنيف", Model.CategoryName),
+        ("نوع الوحدة", Model.TypeName),
+        ("المنطقة", Model.AreaName),
+        ("السعر", price),
+        ("المساحة", Model.SizeM2.ToString("0.##", CultureInfo.InvariantCulture) + " م²"),
+        ("غرف النوم", Model.Bedrooms?.ToString(CultureInfo.InvariantCulture) ?? "—"),
+        ("الحمامات", Model.Bathrooms?.ToString(CultureInfo.InvariantCulture) ?? "—"),
+        ("الدور", Model.Floor?.ToString(CultureInfo.InvariantCulture) ?? "—"),
+        ("التشطيب", ListingLabels.Finishing(Model.FinishingType)),
+        ("مميز", Model.IsFeatured ? "نعم" : "لا"),
+        ("تاريخ الإضافة", Model.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)),
+        ("آخر تعديل", Model.UpdatedAt?.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture) ?? "—"),
+    });
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/pages/admin-listing.js" asp-append-version="true" defer></script>
+}
+
+<div class="o-heading">
+    <div>
+        <a class="w-form-link" href="@Url.Content("~" + back)">‹ رجوع</a>
+        <h1>@Model.Title</h1>
+        <p>
+            <span class="w-badge @StatusLabels.BadgeClass(Model.Status)">@StatusLabels.Property(Model.Status)</span>
+            @if (Model.IsEdit)
+            {
+                <span class="ad-status ad-status--muted">تعديل بانتظار المراجعة</span>
+            }
+        </p>
+    </div>
+    <div class="ad-actions ad-decisions">
+        @foreach (var d in Model.AllowedDecisions)
+        {
+            var (label, title, message, css, needsReason) = d switch
+            {
+                ListingDecision.Approve => ("قبول ونشر", "قبول الإعلان", $"قبول «{Model.Title}» ونشره للزوار؟", "w-button--primary", false),
+                ListingDecision.Reject => ("رفض", "رفض الإعلان", $"رفض «{Model.Title}»؟ السبب هيوصل للمعلن.", "w-button--danger", true),
+                ListingDecision.Suspend => ("إيقاف", "إيقاف الإعلان", $"إيقاف «{Model.Title}»؟ هيختفي من البحث وصفحة التفاصيل، والسبب هيوصل للمعلن.", "w-button--danger", true),
+                _ => ("إعادة النشر", "إعادة نشر الإعلان", $"إعادة نشر «{Model.Title}» للزوار؟", "w-button--primary", false),
+            };
+            if (needsReason)
+            {
+                <form class="w-inline-form" method="post" action="@decideUrl"
+                      data-confirm="@message" data-confirm-title="@title" data-confirm-ok="@label" data-confirm-danger
+                      data-confirm-reason="reason" data-reason-required data-reason-label="السبب (مطلوب، حتى 500 حرف)">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="decision" value="@d" />
+                    <input type="hidden" name="reason" value="" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button class="w-button @css" type="submit">@label</button>
+                </form>
+            }
+            else
+            {
+                <form class="w-inline-form" method="post" action="@decideUrl"
+                      data-confirm="@message" data-confirm-title="@title" data-confirm-ok="@label">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="decision" value="@d" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button class="w-button @css" type="submit">@label</button>
+                </form>
+            }
+        }
+        @if (Model.Status == PropertyStatus.Available)
+        {
+            <a class="w-button w-button--secondary" href="@Url.Content("~" + SiteRoutes.Property(Model.Id))" target="_blank" rel="noopener">عرض في الموقع</a>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.AdminReason) && Model.Status is PropertyStatus.Rejected or PropertyStatus.Suspended)
+{
+    <p class="ad-note"><b>آخر قرار للإدارة:</b> @Model.AdminReason <small>@Model.AdminDecisionAt?.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</small></p>
+}
+
+@if (Model.IsEdit)
+{
+    <section class="ad-section" aria-labelledby="changes-title">
+        <h2 id="changes-title">التعديلات المطلوبة</h2>
+        @if (Model.Changes.Count == 0)
+        {
+            <p class="ad-muted">مفيش نسخة سابقة محفوظة للمقارنة (الإعلان اتعدّل قبل تفعيل الميزة دي)، أو التعديل ماغيّرش أي حقل.</p>
+        }
+        else
+        {
+            <div class="w-table-wrap">
+                <table class="w-table ad-diff">
+                    <thead><tr><th>الحقل</th><th>القيمة القديمة</th><th>القيمة الجديدة</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Changes)
+                        {
+                            <tr><td>@c.Field</td><td class="ad-diff-old">@c.OldValue</td><td class="ad-diff-new">@c.NewValue</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+<section class="ad-section" aria-labelledby="gallery-title">
+    <h2 id="gallery-title">الصور (@Model.Images.Count)</h2>
+    @if (Model.Images.Count == 0)
+    {
+        <p class="ad-muted">لا توجد صور لهذا الإعلان.</p>
+    }
+    else
+    {
+        <div class="ad-gallery" id="ad-gallery">
+            @for (var i = 0; i < Model.Images.Count; i++)
+            {
+                <a href="@Model.Images[i]" class="ad-gallery-item" data-index="@i">
+                    <img src="@Model.Images[i]" alt="صورة @(i + 1) من @Model.Images.Count" loading="lazy" />
+                    @if (i == 0)
+                    {
+                        <span class="ad-gallery-cover">الغلاف</span>
+                    }
+                </a>
+            }
+        </div>
+        <dialog class="ad-lightbox" id="ad-lightbox" aria-label="عرض الصورة">
+            <img src="" alt="" />
+            <div class="ad-lightbox-bar">
+                <button type="button" class="w-button w-button--secondary" data-step="-1">السابقة</button>
+                <button type="button" class="w-button w-button--secondary" data-close>إغلاق</button>
+                <button type="button" class="w-button w-button--secondary" data-step="1">التالية</button>
+            </div>
+        </dialog>
+    }
+</section>
+
+<div class="ad-detail-grid">
+    <section class="ad-section" aria-labelledby="facts-title">
+        <h2 id="facts-title">بيانات الإعلان</h2>
+        <dl class="ad-facts">
+            @foreach (var fact in facts)
+            {
+                <div><dt>@fact.Label</dt><dd>@fact.Value</dd></div>
+            }
+        </dl>
+        <h3>الوصف</h3>
+        <p class="ad-description">@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</p>
+    </section>
+
+    <section class="ad-section" aria-labelledby="advertiser-title">
+        <h2 id="advertiser-title">المعلن</h2>
+        <dl class="ad-facts">
+            <div><dt>الاسم</dt><dd>@Model.AdvertiserName @if (Model.AdvertiserBanned) {<span class="ad-status ad-status--bad">موقوف</span>}</dd></div>
+            <div><dt>نوع الحساب</dt><dd>@Model.AdvertiserRole</dd></div>
+            <div><dt>الموبايل</dt><dd dir="ltr">@(Model.AdvertiserPhone ?? "—")</dd></div>
+            <div><dt>البريد</dt><dd dir="ltr">@Model.AdvertiserEmail</dd></div>
+            <div><dt>المكتب</dt><dd>@(Model.OfficeName ?? "—")</dd></div>
+            <div><dt>عدد إعلاناته</dt><dd>@Model.AdvertiserListings</dd></div>
+        </dl>
+        <a class="w-form-link" href="@Url.Content("~/Admin/Users?search=" + Uri.EscapeDataString(Model.AdvertiserEmail))">فتح حسابه في المستخدمين</a>
+    </section>
+</div>

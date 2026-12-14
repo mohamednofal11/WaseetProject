@@ -1,0 +1,12 @@
+@model MissingPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["NavKey"] = "listings";
+}
+<section class="w-container" style="padding-block:60px">
+    <div class="w-empty">
+        <h1>@Model.Title</h1>
+        <p>@Model.Message</p>
+        <a class="w-button w-button--primary" href="@Url.Content("~" + SiteRoutes.Listings)">تصفح العقارات</a>
+    </div>
+</section>

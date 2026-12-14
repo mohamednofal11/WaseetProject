@@ -1,0 +1,89 @@
+@model WaseetProject.BLL.ViewModels.EmployeeViewModel.OfficeAssignmentsViewModel
+@{
+    ViewData["Title"] = "إسناد العقارات";
+    ViewData["NavKey"] = "employees";
+    Layout = "_AccountLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div><h1>إسناد العقارات</h1><p>اختار الموظف المسؤول عن كل عقار. تقدر تغيّره أو ترجّعه للمكتب في أي وقت.</p></div>
+    <a class="w-button w-button--secondary" asp-action="Index">رجوع للموظفين</a>
+</div>
+
+<section class="o-panel">
+    <form method="get" asp-action="Assignments" class="o-toolbar" role="search">
+        <div class="w-field">
+            <label for="employeeId">الموظف</label>
+            <select id="employeeId" name="employeeId">
+                <option value="">كل العقارات</option>
+                @foreach (var emp in Model.Employees)
+                {
+                    <option value="@emp.Id" selected="@(Model.FilterEmployeeId == emp.Id)">@emp.FullName</option>
+                }
+            </select>
+        </div>
+        <div class="w-field">
+            <label class="w-check"><input type="checkbox" name="unassigned" value="true" checked="@Model.OnlyUnassigned" />غير المسندة فقط</label>
+        </div>
+        <div class="w-field">
+            <label>&nbsp;</label>
+            <button class="w-button w-button--secondary" type="submit">تصفية</button>
+        </div>
+    </form>
+
+    @if (Model.Employees.Count == 0)
+    {
+        <p class="w-form-help">مفيش موظفين نشطين عندهم صلاحيات يتسند لهم. <a asp-action="Create">أضف موظف</a> أو راجع <a asp-action="Index">صلاحيات الموظفين</a>.</p>
+    }
+
+    @if (Model.Properties.Count == 0)
+    {
+        <div class="w-empty"><p>مفيش عقارات بالفلتر ده.</p></div>
+    }
+    else
+    {
+        <div class="w-table-wrap">
+            <table class="w-table">
+                <caption class="sr-only">إسناد عقارات المكتب</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">العقار</th>
+                        <th scope="col">الحالة</th>
+                        <th scope="col">المسؤول الحالي</th>
+                        <th scope="col">إسناد إلى</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model.Properties)
+                {
+                    <tr>
+                        <td data-label="العقار">
+                            <span><strong>@p.Title</strong><small style="display:block">@p.PropertyTypeName · @p.AreaName</small></span>
+                        </td>
+                        <td data-label="الحالة"><span class="w-badge @StatusLabels.BadgeClass(p.Status)">@StatusLabels.Property(p.Status)</span></td>
+                        <td data-label="المسؤول الحالي">@(p.AssignedAgentName ?? "المكتب (غير مسند)")</td>
+                        <td data-label="إسناد إلى">
+                            <form class="o-actions" method="post" asp-action="Assign">
+                                <input type="hidden" name="propertyId" value="@p.Id" />
+                                <input type="hidden" name="filterEmployeeId" value="@Model.FilterEmployeeId" />
+                                <input type="hidden" name="filterUnassigned" value="@(Model.OnlyUnassigned ? "true" : "false")" />
+                                <select name="employeeId" aria-label="إسناد «@p.Title» إلى">
+                                    <option value="">المكتب (غير مسند)</option>
+                                    @foreach (var emp in Model.Employees)
+                                    {
+                                        <option value="@emp.Id" selected="@(p.AssignedAgentId == emp.Id)">@emp.FullName</option>
+                                    }
+                                </select>
+                                <button type="submit" class="w-button w-button--secondary">حفظ</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

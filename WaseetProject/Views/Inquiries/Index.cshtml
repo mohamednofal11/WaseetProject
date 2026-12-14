@@ -1,0 +1,103 @@
+﻿@using System.Globalization
+@using WaseetProject.BLL.ViewModels.InquiryViewModel
+@model InquiriesInboxViewModel
+@{
+    ViewData["Title"] = "الرسائل";
+    ViewData["NavKey"] = "inquiries";
+    Layout = "_AccountLayout";
+
+    string Label(InquiryStatus s) => s switch
+    {
+        InquiryStatus.New => "جديدة",
+        InquiryStatus.Read => "اتقرت",
+        InquiryStatus.Replied => "اترد عليها",
+        _ => "",
+    };
+    int CountOf(InquiryStatus s) => Model.Counts.TryGetValue(s, out var c) ? c : 0;
+    var tabs = new (InquiryStatus? Status, string Text, int Count)[]
+    {
+        (null, "الكل", Model.AllCount),
+        (InquiryStatus.New, Label(InquiryStatus.New), CountOf(InquiryStatus.New)),
+        (InquiryStatus.Read, Label(InquiryStatus.Read), CountOf(InquiryStatus.Read)),
+        (InquiryStatus.Replied, Label(InquiryStatus.Replied), CountOf(InquiryStatus.Replied)),
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/notifications.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/inquiries.css" asp-append-version="true" />
+}
+
+<div class="n-heading">
+    <div>
+        <h1>الرسائل</h1>
+        <p>رسايل الزوار عن إعلاناتك. رد عليهم بالتليفون أو الإيميل، وبعدها علّم الرسالة إنها اترد عليها.</p>
+    </div>
+</div>
+
+<section class="n-panel" aria-label="الرسائل الواردة">
+    <nav class="i-tabs" aria-label="فلترة حسب الحالة">
+        @foreach (var tab in tabs)
+        {
+            <a asp-action="Index" asp-route-status="@tab.Status" aria-current="@(Model.Status == tab.Status ? "page" : null)">@tab.Text <span>@tab.Count</span></a>
+        }
+    </nav>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="n-empty">
+            <h2>مفيش رسايل هنا</h2>
+            <p>لما حد يبعتلك رسالة عن إعلان من إعلاناتك هتظهرلك هنا.</p>
+        </div>
+    }
+    else
+    {
+        foreach (var i in Model.Items)
+        {
+            <article class="n-row i-row @(i.Status == InquiryStatus.New ? "unread" : "")">
+                <span class="n-icon"><w-icon name="account-mail" /></span>
+                <div class="n-copy">
+                    <div>
+                        @if (i.Status == InquiryStatus.New)
+                        {
+                            <i aria-label="جديدة"></i>
+                        }
+                        <h3>@i.SenderName</h3>
+                        <span class="i-status i-status--@i.Status.ToString().ToLowerInvariant()">@Label(i.Status)</span>
+                    </div>
+                    <p>@i.Message</p>
+                    <small>
+                        عن: <a href="@Url.Content("~" + SiteRoutes.Property(i.PropertyId))">@i.PropertyTitle</a>
+                        · @i.CreatedAt.ToString("dd/MM/yyyy - hh:mm tt", CultureInfo.InvariantCulture)
+                    </small>
+                    <div class="i-contact">
+                        @if (!string.IsNullOrWhiteSpace(i.SenderPhone))
+                        {
+                            <a href="tel:@i.SenderPhone" dir="ltr"><w-icon name="account-phone" />@i.SenderPhone</a>
+                        }
+                        <a href="mailto:@i.SenderEmail" dir="ltr"><w-icon name="account-mail" />@i.SenderEmail</a>
+                    </div>
+                </div>
+                <div class="n-actions">
+                    @if (i.Status == InquiryStatus.New)
+                    {
+                        <form asp-action="SetStatus" method="post">
+                            <input type="hidden" name="id" value="@i.Id" />
+                            <input type="hidden" name="status" value="@InquiryStatus.Read" />
+                            <input type="hidden" name="filter" value="@Model.Status" />
+                            <button type="submit">تعليم كمقروءة</button>
+                        </form>
+                    }
+                    @if (i.Status != InquiryStatus.Replied)
+                    {
+                        <form asp-action="SetStatus" method="post">
+                            <input type="hidden" name="id" value="@i.Id" />
+                            <input type="hidden" name="status" value="@InquiryStatus.Replied" />
+                            <input type="hidden" name="filter" value="@Model.Status" />
+                            <button type="submit">اترد عليها</button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    }
+</section>

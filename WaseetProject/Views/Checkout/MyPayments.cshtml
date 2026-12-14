@@ -1,0 +1,58 @@
+@model WaseetProject.BLL.ViewModels.PaymentViewModel.SellerPaymentsViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "مدفوعاتي";
+    ViewData["NavKey"] = "payments";
+    Layout = "_AccountLayout";
+    string Money(decimal v) => v.ToString("#,0.##", CultureInfo.InvariantCulture) + " ج.م";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>مدفوعاتي</h1>
+        <p>عمليات البيع اللي تمت على عقاراتك عبر وسيط. المبالغ المعروضة هي الصافي اللي هيوصلك.</p>
+    </div>
+</div>
+
+<div class="ad-stats">
+    <div class="ad-stat"><span class="ad-stat-icon"><w-icon name="admin-check" /></span><span><strong><w-num value="@Model.SalesCount" /></strong><small>عدد المبيعات</small></span></div>
+    <div class="ad-stat"><span class="ad-stat-icon"><w-icon name="admin-file" /></span><span><strong><w-num value="@Model.TotalNet" unit="جنيه" /></strong><small>الصافي ليك (جنيه)</small></span></div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="w-empty">
+        <h2>مفيش مبيعات لسه</h2>
+        <p>لما حد يشتري عقار من عقاراتك عبر وسيط، هتلاقي العملية هنا بالمبلغ اللي هيوصلك.</p>
+    </div>
+}
+else
+{
+    <div class="w-table-wrap">
+        <table class="w-table">
+            <thead>
+                <tr>
+                    <th>العقار</th>
+                    <th>التاريخ</th>
+                    <th>رقم العملية</th>
+                    <th>المبلغ الصافي</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Items)
+                {
+                    <tr>
+                        <td><a class="w-form-link" href="@Url.Content("~" + SiteRoutes.Property(p.PropertyId))">@p.PropertyTitle</a></td>
+                        <td>@p.PaidAt.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)</td>
+                        <td dir="ltr">@p.Reference</td>
+                        <td class="ad-amount"><strong>@Money(p.NetAmount)</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

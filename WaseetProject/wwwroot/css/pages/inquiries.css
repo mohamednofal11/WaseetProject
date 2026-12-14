@@ -1,0 +1,87 @@
+﻿.i-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-block: 6px 10px;
+    border-block-end: 1px solid var(--line);
+}
+
+    .i-tabs a {
+        padding: 8px 13px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--text);
+        text-decoration: none;
+    }
+
+        .i-tabs a span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .i-tabs a[aria-current=page] {
+            background: var(--green-pale);
+            color: var(--green-dark);
+            font-weight: 800;
+        }
+
+.i-row .n-copy h3 {
+    font-size: 13px;
+}
+
+.i-row .n-copy p {
+    font-size: 12px;
+    color: var(--text);
+}
+
+.i-row .n-copy small {
+    font-size: 11px;
+}
+
+    .i-row .n-copy small a {
+        color: var(--green-dark);
+        font-weight: 700;
+    }
+
+.i-status {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #eaf1f6;
+    color: #557691;
+}
+
+.i-status--new {
+    background: #fbe9e5;
+    color: #a34c3f;
+}
+
+.i-status--replied {
+    background: #e9f4ed;
+    color: #287054;
+}
+
+.i-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-block-start: 8px;
+}
+
+    .i-contact a {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        color: var(--green-dark);
+    }
+
+    .i-contact .w-icon {
+        inline-size: 15px;
+        block-size: 15px;
+    }
+
+.i-row .n-actions button {
+    font-size: 11px;
+    cursor: pointer;
+}

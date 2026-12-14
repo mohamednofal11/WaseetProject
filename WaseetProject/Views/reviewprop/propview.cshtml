@@ -1,0 +1,80 @@
+﻿@model IEnumerable<WaseetProject.DAL.Entities.Property>
+@using System.Globalization
+@{
+    ViewData["Title"] = "مراجعة الإعلانات";
+    ViewData["NavKey"] = "review";
+    Layout = "_AdminLayout";
+    var list = Model?.ToList() ?? new List<WaseetProject.DAL.Entities.Property>();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>مراجعة الإعلانات</h1>
+        <p>افتح أي إعلان لعرض كل بياناته وصوره وبيانات المعلن والخريطة، ومن هناك تقبله أو ترفضه.</p>
+    </div>
+</div>
+
+<div class="ad-toolbar">
+    <label class="w-field ad-grow"><span class="w-sr-only">بحث</span><input type="search" id="rpSearch" placeholder="ابحث بعنوان العقار أو المعلن أو المنطقة..." /></label>
+    <label class="w-field"><span class="w-sr-only">الحالة</span>
+        <select id="rpStatus">
+            <option value="all">كل الحالات</option>
+            <option value="pending">قيد المراجعة</option>
+            <option value="rejected">مرفوض</option>
+        </select>
+    </label>
+</div>
+
+<p class="ad-count" id="rpCount" role="status">@list.Count @(list.Count == 1 ? "نتيجة" : "نتائج")</p>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>عنوان العقار</th>
+                <th>المعلن</th>
+                <th>النوع / المنطقة</th>
+                <th>السعر</th>
+                <th>تاريخ الإرسال</th>
+                <th>الحالة</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="rpBody">
+            @if (!list.Any())
+            {
+                <tr><td colspan="7" class="ad-empty">لا توجد إعلانات للمراجعة حالياً.</td></tr>
+            }
+            @foreach (var prop in list)
+            {
+                var advertiserName = prop.User?.FullName ?? prop.User?.Email ?? "غير معروف";
+                var typeName = prop.PropertyType?.Name ?? "-";
+                var areaName = prop.Area?.Name ?? "-";
+                var statusKey = prop.Status == PropertyStatus.Rejected ? "rejected" : "pending";
+                var price = prop.Price.ToString("N0", CultureInfo.InvariantCulture) + " ج.م";
+                var detailsUrl = Url.Content("~/Admin/Listings/" + prop.Id) + "?returnUrl=" + Uri.EscapeDataString("/reviewprop/propview");
+                <tr class="ad-row" data-href="@detailsUrl"
+                    data-title="@prop.Title"
+                    data-user="@advertiserName"
+                    data-type="@typeName - @areaName"
+                    data-status="@statusKey">
+                    <td><a class="w-form-link" href="@detailsUrl"><strong>@prop.Title</strong></a></td>
+                    <td>@advertiserName</td>
+                    <td>@typeName · @areaName</td>
+                    <td>@price</td>
+                    <td>@prop.CreatedAt.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)</td>
+                    <td><span class="w-badge @StatusLabels.BadgeClass(prop.Status)">@StatusLabels.Property(prop.Status)</span></td>
+                    <td><a class="w-button w-button--secondary" href="@detailsUrl">مراجعة</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/admin-review.js" asp-append-version="true" defer></script>
+}

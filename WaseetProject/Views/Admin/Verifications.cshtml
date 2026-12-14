@@ -1,0 +1,69 @@
+@model List<WaseetProject.BLL.ViewModels.AdminViewModel.VerificationRequestItemViewModel>
+@using System.Globalization
+@{
+    ViewData["Title"] = "طلبات التوثيق";
+    ViewData["NavKey"] = "verifications";
+    Layout = "_AdminLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>طلبات التوثيق</h1>
+        <p>حسابات السماسرة والمكاتب اللي لسه مش موثّقة. التوثيق بيظهر علامة «موثّق» جنب اسم المعلن.</p>
+    </div>
+</div>
+
+<p class="ad-count" role="status">@Model.Count @(Model.Count == 1 ? "طلب" : "طلبات")</p>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>الحساب</th>
+                <th>النوع</th>
+                <th>المكتب</th>
+                <th>الموبايل</th>
+                <th>تاريخ التسجيل</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="ad-empty">مفيش طلبات توثيق دلوقتي.</td></tr>
+            }
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td><span class="ad-user"><strong>@r.FullName</strong><small>@r.Email</small></span></td>
+                    <td>@SiteRoutes.RoleLabel(r.RoleName)</td>
+                    <td>@(r.CompanyName ?? "—")</td>
+                    <td dir="ltr">@(r.Phone ?? "—")</td>
+                    <td>@r.CreatedAt.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)</td>
+                    <td>
+                        <div class="ad-actions">
+                            <form class="w-inline-form" method="post" asp-action="Verify"
+                                  data-confirm="توثيق حساب «@r.FullName»؟" data-confirm-title="توثيق الحساب" data-confirm-ok="توثيق">
+                                <input type="hidden" name="userId" value="@r.UserId" />
+                                <input type="hidden" name="approve" value="true" />
+                                <button class="w-button w-button--primary" type="submit">توثيق</button>
+                            </form>
+                            <form class="w-inline-form" method="post" asp-action="Verify"
+                                  data-confirm="رفض طلب توثيق «@r.FullName»؟ السبب هيوصله في الإشعارات." data-confirm-title="رفض التوثيق" data-confirm-ok="رفض" data-confirm-danger
+                                  data-confirm-reason="reason" data-reason-required data-reason-label="سبب الرفض (مطلوب)">
+                                <input type="hidden" name="userId" value="@r.UserId" />
+                                <input type="hidden" name="approve" value="false" />
+                                <input type="hidden" name="reason" value="" />
+                                <button class="w-button w-button--danger" type="submit">رفض</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

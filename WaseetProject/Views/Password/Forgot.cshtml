@@ -1,0 +1,43 @@
+﻿@model WaseetProject.BLL.ViewModels.UserViewModel.ForgotPasswordViewModel
+@inject IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "نسيت كلمة المرور";
+    Layout = "_AuthLayout";
+    var sent = TempData["ResetSent"] is true;
+    var unavailable = ViewData["ResetUnavailable"] is true;
+}
+
+<div class="a-heading">
+    <h1>نسيت كلمة المرور؟</h1>
+    <p>اكتب إيميلك، وهنبعتلك لينك تختار منه كلمة مرور جديدة.</p>
+</div>
+
+@if (unavailable)
+{
+    <p class="a-note" role="status">الخدمة غير متاحة حاليًا، تواصل مع الإدارة.</p>
+    <p class="a-switch"><a asp-controller="Account" asp-action="Login">ارجع لتسجيل الدخول</a></p>
+    return;
+}
+
+@if (sent)
+{
+    <p class="a-note" role="status">لو الإيميل ده متسجّل عندنا، هيوصلك لينك لتغيير كلمة المرور. اللينك صالح لمدة ساعة.</p>
+    @if (Env.IsDevelopment())
+    {
+        <p class="a-note" role="note">نسخة التجربة: الإيميل مش بيتبعت فعلًا. اللينك موجود في نافذة <b>Output</b> في Visual Studio.</p>
+    }
+}
+
+<form asp-controller="Password" asp-action="Forgot" method="post">
+    <div asp-validation-summary="ModelOnly" class="a-error" role="alert"></div>
+
+    <label class="a-field">
+        البريد الإلكتروني
+        <input asp-for="Email" type="email" maxlength="120" autocomplete="email" />
+        <span asp-validation-for="Email" class="a-error"></span>
+    </label>
+
+    <button type="submit" class="w-button w-button--primary a-submit">ابعت اللينك</button>
+</form>
+
+<p class="a-switch">افتكرتها؟ <a asp-controller="Account" asp-action="Login">ارجع لتسجيل الدخول</a></p>

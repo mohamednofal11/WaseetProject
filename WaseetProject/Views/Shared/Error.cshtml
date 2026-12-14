@@ -1,0 +1,13 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "حصل خطأ";
+}
+<div class="w-container" style="padding-block:48px;max-inline-size:760px">
+    <h1>حصل خطأ غير متوقع</h1>
+    <p>حاول تاني بعد شوية، ولو المشكلة استمرت ابعتلنا رقم الطلب.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p><strong>رقم الطلب:</strong> <code>@Model.RequestId</code></p>
+    }
+    <p><a class="w-button w-button--primary" href="@Url.Content("~/")">الرجوع للرئيسية</a></p>
+</div>

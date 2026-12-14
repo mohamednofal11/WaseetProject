@@ -1,0 +1,121 @@
+@model WaseetProject.BLL.ViewModels.ReportViewModel.AdminReportsViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "البلاغات";
+    ViewData["NavKey"] = "reports";
+    Layout = "_AdminLayout";
+    var back = Context.Request.Path + Context.Request.QueryString;
+    var tabs = new (string? Key, ReportStatus? Status, string Text, int Count)[]
+    {
+        (null, null, "الكل", Model.NewCount + Model.ResolvedCount),
+        ("new", ReportStatus.New, "جديدة", Model.NewCount),
+        ("resolved", ReportStatus.Resolved, "محلولة", Model.ResolvedCount),
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>البلاغات</h1>
+        <p>بلاغات الزوار على الإعلانات والمعلنين. راجع البلاغ وبعدها علّمه كمحلول.</p>
+    </div>
+</div>
+
+<nav class="ad-tabs" aria-label="فلترة حسب الحالة">
+    @foreach (var tab in tabs)
+    {
+        <a asp-action="Reports" asp-route-status="@tab.Key" aria-current="@(Model.Status == tab.Status ? "page" : null)">@tab.Text<span>@tab.Count</span></a>
+    }
+</nav>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>البلاغ</th>
+                <th>الإعلان / المعلن</th>
+                <th>المُبلّغ</th>
+                <th>التاريخ</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="6" class="ad-empty">مفيش بلاغات هنا.</td></tr>
+            }
+            @foreach (var r in Model.Items)
+            {
+                <tr>
+                    <td><span class="ad-user"><strong>@r.Reason</strong>@if (!string.IsNullOrWhiteSpace(r.Details)) {<span class="ad-muted">@r.Details</span>}</span></td>
+                    <td>
+                        <span class="ad-user">
+                            @if (r.PropertyId is int pid)
+                            {
+                                <a class="w-form-link" href="@Url.Content("~" + SiteRoutes.Property(pid))" target="_blank" rel="noopener">@(r.PropertyTitle ?? "إعلان")</a>
+                                <a class="w-form-link ad-muted" href="@Url.Action("ListingDetails", new { id = pid })">تفاصيل الإعلان في لوحة الإدارة</a>
+                                @if (r.PropertyStatus == PropertyStatus.Suspended)
+                                {
+                                    <span class="ad-status ad-status--bad">الإعلان موقوف</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="ad-muted">إعلان محذوف</span>
+                            }
+                            @if (r.ReportedUserName is not null)
+                            {
+                                <span class="ad-muted">المعلن: @r.ReportedUserName</span>
+                            }
+                        </span>
+                    </td>
+                    <td>@r.ReporterName</td>
+                    <td>@r.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</td>
+                    <td>
+                        @if (r.Status == ReportStatus.New)
+                        {
+                            <span class="ad-status ad-status--warn">جديد</span>
+                        }
+                        else
+                        {
+                            <span class="ad-status ad-status--ok">محلول</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="ad-actions">
+                        @if (r.PropertyId is int spid && r.PropertyStatus is PropertyStatus.Available)
+                        {
+                            var defaultReason = string.IsNullOrWhiteSpace(r.Details) ? "بلاغ: " + r.Reason : "بلاغ: " + r.Reason + " - " + r.Details;
+                            if (defaultReason.Length > 480) defaultReason = defaultReason[..480];
+                            <form class="w-inline-form" method="post" asp-action="SuspendReportedListing"
+                                  data-confirm="إيقاف إعلان «@r.PropertyTitle»؟ الإعلان هيختفي من الموقع، والمعلن وصاحب البلاغ هيوصلهم إشعار، والبلاغ هيتعلّم كمحلول." data-confirm-title="إيقاف الإعلان" data-confirm-ok="إيقاف الإعلان" data-confirm-danger
+                                  data-confirm-reason="reason" data-reason-required data-reason-label="سبب الإيقاف (هيظهر للمعلن)" data-reason-default="@defaultReason">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="returnUrl" value="@back" />
+                                <button class="w-button w-button--danger" type="submit">إيقاف الإعلان</button>
+                            </form>
+                        }
+                        @if (r.Status == ReportStatus.New)
+                        {
+                            <form class="w-inline-form" method="post" asp-action="ResolveReport"
+                                  data-confirm="تعليم البلاغ كمحلول؟ المُبلّغ هيوصله إشعار إن البلاغ اتراجع." data-confirm-title="حل البلاغ" data-confirm-ok="تم الحل">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="returnUrl" value="@back" />
+                                <button class="w-button w-button--primary" type="submit">تم الحل</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="ad-muted">@(r.ResolvedAt?.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture))</span>
+                        }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

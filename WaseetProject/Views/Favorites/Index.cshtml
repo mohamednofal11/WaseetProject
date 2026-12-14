@@ -1,0 +1,47 @@
+@model FavoritesListViewModel
+@using WaseetProject.BLL.ViewModels.FavoriteViewModel
+@{
+    ViewData["Title"] = "المفضلة";
+    ViewData["NavKey"] = "favorites";
+    ViewData["MainClass"] = "f-page w-container";
+    var authed = User.IsAuthenticatedUser();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true" />
+}
+
+<div class="f-heading">
+    <div><span>قائمتك الخاصة</span><h1>العقارات المفضلة</h1><p class="w-muted">كل العقارات اللي عجبتك في مكان واحد.</p></div>
+    @if (authed)
+    {
+        <span class="w-badge w-badge--approved">@Model.TotalCount عقار محفوظ</span>
+    }
+</div>
+
+@if (Model.Items.Count > 0)
+{
+    <div class="w-property-grid">
+        @foreach (var property in Model.Items)
+        {
+            <partial name="_PropertyCard" model="property" />
+        }
+    </div>
+}
+else
+{
+    <div class="w-empty">
+        <span class="w-empty-symbol"><w-icon name="public-heart" /></span>
+        @if (authed)
+        {
+            <h2>لسه ما حفظتش أي عقار</h2>
+            <p>ابدأ استكشف العقارات واحفظ اللي يعجبك هنا.</p>
+            <a class="w-button w-button--primary" href="@Url.Content("~" + SiteRoutes.Listings)">تصفح العقارات</a>
+        }
+        else
+        {
+            <h2>سجّل دخولك لعرض المفضلة</h2>
+            <p>احفظ العقارات اللي عجبتك في حسابك وارجع لها في أي وقت.</p>
+            <a class="w-button w-button--primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@SiteRoutes.Favorites">تسجيل الدخول</a>
+        }
+    </div>
+}

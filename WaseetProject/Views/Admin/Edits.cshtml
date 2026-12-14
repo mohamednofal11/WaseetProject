@@ -1,0 +1,68 @@
+@model List<WaseetProject.BLL.ViewModels.AdminViewModel.PendingEditItemViewModel>
+@using System.Globalization
+@{
+    ViewData["Title"] = "مراجعة التعديلات";
+    ViewData["NavKey"] = "edits";
+    Layout = "_AdminLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>مراجعة التعديلات</h1>
+        <p>إعلانات اتعدّلت بعد نشرها أو إرسالها، ومستنية موافقتك قبل ما تظهر للزوار.</p>
+    </div>
+</div>
+
+<p class="ad-count" role="status">@Model.Count @(Model.Count == 1 ? "تعديل" : "تعديلات") بانتظار المراجعة</p>
+
+<div class="w-table-wrap">
+    <table class="w-table">
+        <thead>
+            <tr>
+                <th>عنوان العقار</th>
+                <th>المعلن</th>
+                <th>النوع / المنطقة</th>
+                <th>السعر</th>
+                <th>آخر تعديل</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="ad-empty">مفيش تعديلات مستنية مراجعة دلوقتي.</td></tr>
+            }
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td><a class="w-form-link" href="@(Url.Content("~/Admin/Listings/" + p.Id) + "?returnUrl=" + Uri.EscapeDataString("/Admin/Edits"))">@p.Title</a></td>
+                    <td>@p.AdvertiserName</td>
+                    <td>@p.TypeName · @p.AreaName</td>
+                    <td class="ad-amount">@p.Price.ToString("N0", CultureInfo.InvariantCulture) ج.م</td>
+                    <td>@(p.UpdatedAt?.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture) ?? "—")</td>
+                    <td>
+                        <div class="ad-actions">
+                            <a class="w-button w-button--secondary" href="@(Url.Content("~/Admin/Listings/" + p.Id) + "?returnUrl=" + Uri.EscapeDataString("/Admin/Edits"))">القديم والجديد</a>
+                            <form class="w-inline-form" method="post" asp-action="ApproveEdit"
+                                  data-confirm="الموافقة على تعديلات «@p.Title» ونشرها للزوار؟" data-confirm-title="قبول التعديلات" data-confirm-ok="قبول ونشر">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button class="w-button w-button--primary" type="submit">قبول</button>
+                            </form>
+                            <form class="w-inline-form" method="post" asp-action="RejectEdit"
+                                  data-confirm="رفض تعديلات «@p.Title»؟ السبب هيوصل لصاحب الإعلان." data-confirm-title="رفض التعديلات" data-confirm-ok="رفض" data-confirm-danger
+                                  data-confirm-reason="reason" data-reason-required data-reason-label="سبب الرفض (مطلوب)">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <input type="hidden" name="reason" value="" />
+                                <button class="w-button w-button--danger" type="submit">رفض</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,35 @@
+@model WaseetProject.BLL.ViewModels.ContactViewModel.ContactMessageItemViewModel
+@using System.Globalization
+@{
+    var viewerIsAdmin = (bool)(ViewData["SupportAdmin"] ?? false);
+    var sendUrl = (string)ViewData["SupportSendUrl"]!;
+    var pollUrl = (string)ViewData["SupportPollUrl"]!;
+    var other = viewerIsAdmin ? "المرسل" : "فريق وسيط";
+}
+<section class="c-chat sp-chat" aria-label="المحادثة">
+    <div class="c-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions"
+         data-poll-url="@pollUrl" data-last-id="@Model.LastReplyId">
+        <div class="c-bubble @(viewerIsAdmin ? "c-theirs" : "c-mine")" data-id="original">
+            <span class="c-who">@(viewerIsAdmin ? Model.Name : "أنت") · الرسالة الأصلية</span>
+            <p>@Model.Body</p>
+            <time>@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</time>
+        </div>
+        @foreach (var r in Model.Replies)
+        {
+            <div class="c-bubble @(r.Mine ? "c-mine" : "c-theirs")" data-id="@r.Id">
+                <span class="c-who">@(r.Mine ? "أنت" : r.IsFromAdmin ? "فريق وسيط" : "المرسل")</span>
+                <p>@r.Body</p>
+                <time>@r.CreatedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</time>
+            </div>
+        }
+    </div>
+
+    <p class="sp-closed" id="chat-closed" hidden="@(!Model.IsClosed)" role="status"><w-icon name="admin-check" />تم إغلاق المحادثة – تم حل المشكلة</p>
+
+    <form class="c-form" id="chat-form" method="post" action="@sendUrl" data-ajax="true" data-other="@other" hidden="@(Model.IsClosed)">
+        @Html.AntiForgeryToken()
+        <label for="chat-body" class="w-sr-only">رسالتك</label>
+        <textarea id="chat-body" name="Body" rows="2" maxlength="2000" required placeholder="اكتب رسالتك..."></textarea>
+        <button class="w-button w-button--primary" type="submit" id="chat-send">إرسال</button>
+    </form>
+</section>

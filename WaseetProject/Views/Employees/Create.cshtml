@@ -1,0 +1,51 @@
+@model WaseetProject.BLL.ViewModels.EmployeeViewModel.InviteEmployeeViewModel
+@{
+    ViewData["Title"] = "إضافة موظف";
+    ViewData["NavKey"] = "employees";
+    Layout = "_AccountLayout";
+}
+
+<div class="w-form-page">
+    <h1>إضافة موظف</h1>
+    <p class="w-form-help">بيتعمل حساب للموظف على طول (من غير إرسال بريد). سلّمه البريد وكلمة المرور المؤقتة، ويقدر يغيّرها بعد أول دخول.</p>
+
+    <form class="w-form" asp-controller="Employees" asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="w-form-error" role="alert"></div>
+
+        <div class="w-field">
+            <label for="FullName">اسم الموظف بالكامل</label>
+            <input asp-for="FullName" maxlength="100" autocomplete="off" />
+            <span asp-validation-for="FullName" class="w-form-error"></span>
+        </div>
+
+        <div class="w-field">
+            <label for="Email">البريد الإلكتروني</label>
+            <input asp-for="Email" type="email" maxlength="120" autocomplete="off" dir="ltr" />
+            <span asp-validation-for="Email" class="w-form-error"></span>
+        </div>
+
+        <div class="w-field">
+            <label for="Phone">رقم الموبايل</label>
+            <input asp-for="Phone" type="tel" placeholder="01xxxxxxxxx" autocomplete="off" />
+            <span asp-validation-for="Phone" class="w-form-error"></span>
+        </div>
+
+        <div class="w-field">
+            <label for="Password">كلمة مرور مؤقتة</label>
+            <input asp-for="Password" type="password" maxlength="100" autocomplete="new-password" />
+            <small class="w-form-help">8 أحرف على الأقل.</small>
+            <span asp-validation-for="Password" class="w-form-error"></span>
+        </div>
+
+        <partial name="_PermissionFields" model="Model" />
+
+        <div class="w-form-actions">
+            <button type="submit" class="w-button w-button--primary">إضافة الموظف</button>
+            <a class="w-form-link" asp-action="Index">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,64 @@
+@model WaseetProject.BLL.ViewModels.AdminViewModel.AdminDashboardViewModel
+@using System.Globalization
+@using WaseetProject.BLL.Common
+@{
+    ViewData["Title"] = "لوحة الإدارة";
+    ViewData["NavKey"] = "home";
+    Layout = "_AdminLayout";
+    int Role(string name) => Model.UsersByRole.TryGetValue(name, out var c) ? c : 0;
+    int Listings(PropertyStatus s) => Model.ListingsByStatus.TryGetValue(s, out var c) ? c : 0;
+    var userCards = new (string Label, int Value, string Icon)[]
+    {
+        ("إجمالي المستخدمين", Model.TotalUsers, "admin-users"),
+        ("باحثين", Role(RoleNames.Seeker), "account-search"),
+        ("ملاك", Role(RoleNames.Owner), "account-user"),
+        ("سماسرة", Role(RoleNames.Broker), "account-user"),
+        ("مكاتب", Role(RoleNames.Agency), "admin-building"),
+        ("موظفين", Role(RoleNames.Agent), "account-users"),
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/owner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-pages.css" asp-append-version="true" />
+}
+
+<div class="o-heading">
+    <div>
+        <h1>لوحة الإدارة</h1>
+        <p>نظرة سريعة على المستخدمين والإعلانات والطلبات اللي محتاجة مراجعة.</p>
+    </div>
+</div>
+
+<h2 class="ad-section-title">محتاج مراجعتك</h2>
+<div class="ad-stats">
+    <a class="ad-stat @(Model.PendingListings > 0 ? "ad-stat--warn" : null)" href="@Url.Content("~/reviewprop/propview")"><span class="ad-stat-icon"><w-icon name="admin-clock" /></span><span><strong><w-num value="@Model.PendingListings" /></strong><small>إعلانات قيد المراجعة</small></span></a>
+    <a class="ad-stat @(Model.PendingEdits > 0 ? "ad-stat--warn" : null)" asp-action="Edits"><span class="ad-stat-icon"><w-icon name="admin-edit" /></span><span><strong><w-num value="@Model.PendingEdits" /></strong><small>تعديلات بانتظار المراجعة</small></span></a>
+    <a class="ad-stat @(Model.VerificationRequests > 0 ? "ad-stat--warn" : null)" asp-action="Verifications"><span class="ad-stat-icon"><w-icon name="admin-shield" /></span><span><strong><w-num value="@Model.VerificationRequests" /></strong><small>طلبات توثيق</small></span></a>
+    <a class="ad-stat @(Model.OpenReports > 0 ? "ad-stat--alert" : null)" asp-action="Reports" asp-route-status="new"><span class="ad-stat-icon"><w-icon name="admin-flag" /></span><span><strong><w-num value="@Model.OpenReports" /></strong><small>بلاغات مفتوحة</small></span></a>
+</div>
+
+<h2 class="ad-section-title">المستخدمون</h2>
+<div class="ad-stats">
+    @foreach (var card in userCards)
+    {
+        <a class="ad-stat" asp-action="Users"><span class="ad-stat-icon"><w-icon name="@card.Icon" /></span><span><strong><w-num value="@card.Value" /></strong><small>@card.Label</small></span></a>
+    }
+    <a class="ad-stat @(Model.BannedUsers > 0 ? "ad-stat--alert" : null)" asp-action="Users" asp-route-status="banned"><span class="ad-stat-icon"><w-icon name="admin-close" /></span><span><strong><w-num value="@Model.BannedUsers" /></strong><small>حسابات موقوفة</small></span></a>
+</div>
+
+<h2 class="ad-section-title">الإعلانات</h2>
+<div class="ad-stats">
+    <div class="ad-stat"><span class="ad-stat-icon"><w-icon name="admin-building" /></span><span><strong><w-num value="@Model.TotalListings" /></strong><small>إجمالي الإعلانات</small></span></div>
+    @foreach (var status in StatusLabels.Tabs.Prepend(PropertyStatus.Pending).Distinct())
+    {
+        <div class="ad-stat"><span class="ad-stat-icon"><w-icon name="admin-file" /></span><span><strong><w-num value="@Listings(status)" /></strong><small>@StatusLabels.Property(status)</small></span></div>
+    }
+</div>
+
+<h2 class="ad-section-title">المكاتب والمدفوعات</h2>
+<div class="ad-stats">
+    <a class="ad-stat" asp-action="Companies"><span class="ad-stat-icon"><w-icon name="admin-building" /></span><span><strong><w-num value="@Model.Companies" /></strong><small>مكاتب عقارية</small></span></a>
+    <a class="ad-stat" asp-action="Payments"><span class="ad-stat-icon"><w-icon name="admin-check" /></span><span><strong><w-num value="@Model.PaidCount" /></strong><small>عمليات شراء مدفوعة</small></span></a>
+    <a class="ad-stat" asp-action="Payments"><span class="ad-stat-icon"><w-icon name="admin-file" /></span><span><strong><w-num value="@Model.PaidTotal" unit="جنيه" /></strong><small>إجمالي المدفوع (جنيه)</small></span></a>
+    <a class="ad-stat" asp-action="Payments"><span class="ad-stat-icon"><w-icon name="admin-check" /></span><span><strong><w-num value="@Model.PlatformProfit" unit="جنيه" /></strong><small>صافي أرباح وسيط (جنيه)</small></span></a>
+</div>
