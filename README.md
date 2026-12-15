@@ -10,6 +10,8 @@
 ![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![Language](https://img.shields.io/badge/UI-Arabic_(RTL)-green)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-waseetcity.runasp.net-2ea44f?logo=googlechrome&logoColor=white)](https://waseetcity.runasp.net)
+
 </div>
 
 ---
@@ -17,6 +19,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Live Demo](#live-demo)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [User Roles](#user-roles)
@@ -38,6 +41,12 @@
 Waseet lets people list, search, and manage properties for sale or rent in Sadat City. Individual owners, independent brokers, and full real-estate **offices with their own staff** can all publish listings, and visitors can browse by area, type, price, and more, save favourites, and contact advertisers.
 
 The interface is fully **Arabic (right-to-left)**. All data comes from the database; the application ships with **no demo accounts or fake listings**.
+
+## Live Demo
+
+The platform is deployed and running at **[waseetcity.runasp.net](https://waseetcity.runasp.net)** (hosted on MonsterASP.NET).
+
+Deployment steps are documented in [`DEPLOY_MONSTERASP.md`](DEPLOY_MONSTERASP.md).
 
 ## Screenshots
 
@@ -137,11 +146,11 @@ flowchart LR
 - SQL Server (Express, LocalDB, or a full instance)
 - Rider, Visual Studio 2022+, or VS Code
 
-### Run locally
+### Run locally (for developers)
 
 ```bash
-git clone https://github.com/mohamednofal11/WassetProject.git
-cd WassetProject
+git clone https://github.com/mohamednofal11/WaseetProject.git
+cd WaseetProject
 
 dotnet restore
 dotnet run --project WaseetProject/WaseetProject.PL.csproj --launch-profile https
