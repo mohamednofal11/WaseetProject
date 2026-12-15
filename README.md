@@ -43,19 +43,19 @@ The interface is fully **Arabic (right-to-left)**. All data comes from the datab
 
 <table>
   <tr>
-    <td align="center"><b>Home</b><br><img src="docs/screenshots/01-home.png" width="420"></td>
-    <td align="center"><b>Property types</b><br><img src="docs/screenshots/03-property-types.png" width="420"></td>
+    <td align="center"><b>Home</b><br><img src="docs/01-home.png" width="420"></td>
+    <td align="center"><b>Property types</b><br><img src="docs/03-property-types.png" width="420"></td>
   </tr>
   <tr>
-    <td align="center"><b>Search & filters</b><br><img src="docs/screenshots/04-search-results.png" width="420"></td>
-    <td align="center"><b>Admin dashboard</b><br><img src="docs/screenshots/02-admin-dashboard.png" width="420"></td>
+    <td align="center"><b>Search & filters</b><br><img src="docs/04-search-results.png" width="420"></td>
+    <td align="center"><b>Admin dashboard</b><br><img src="docs/02-admin-dashboard.png" width="420"></td>
   </tr>
   <tr>
-    <td align="center"><b>Office dashboard</b><br><img src="docs/screenshots/05-office-dashboard.png" width="420"></td>
-    <td align="center"><b>Office employees</b><br><img src="docs/screenshots/06-office-employees.png" width="420"></td>
+    <td align="center"><b>Office dashboard</b><br><img src="docs/05-office-dashboard.png" width="420"></td>
+    <td align="center"><b>Office employees</b><br><img src="docs/06-office-employees.png" width="420"></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><b>Owner payments</b><br><img src="docs/screenshots/07-owner-payments.png" width="420"></td>
+    <td align="center" colspan="2"><b>Owner payments</b><br><img src="docs/07-owner-payments.png" width="420"></td>
   </tr>
 </table>
 
